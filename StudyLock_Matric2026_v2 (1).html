@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1120">
+<title>StudyLock — Matric 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1120;--bg2:#111827;--bg3:#1a2540;--card:#151e30;
+  --border:#1f2d45;--green:#00e676;--teal:#00bcd4;--blue:#448aff;
+  --purple:#ce93d8;--amber:#ffca28;--red:#ff5252;--orange:#ff9800;
+  --pink:#f48fb1;--white:#e8f0fe;--gray:#7a8ba8;
+  --mono:'DM Mono',monospace;--sans:'Sora',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--sans);background:var(--bg);color:var(--white);min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:#2a3a55;border-radius:3px;}
+
+/* NAV */
+#topnav{position:sticky;top:0;z-index:100;background:rgba(11,17,32,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 12px;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;height:50px;}
+#topnav::-webkit-scrollbar{display:none;}
+.nav-btn{flex-shrink:0;padding:5px 13px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--gray);font-family:var(--sans);font-size:11.5px;font-weight:600;cursor:pointer;transition:all .18s;white-space:nowrap;}
+.nav-btn:hover,.nav-btn.active{background:var(--green);color:var(--bg);border-color:var(--green);}
+
+/* PAGES */
+.page{display:none;padding:14px;max-width:820px;margin:0 auto;padding-bottom:60px;}
+.page.active{display:block;}
+
+/* SECTION TITLE */
+.stitle{font-size:19px;font-weight:800;margin:4px 0 14px;display:flex;align-items:center;gap:9px;}
+.stitle-bar{width:4px;height:22px;border-radius:2px;display:inline-block;flex-shrink:0;}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;}
+.card-title{font-size:13px;font-weight:700;margin-bottom:9px;display:flex;align-items:center;gap:7px;}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px;}
+.stat-pill{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px 6px;text-align:center;}
+.stat-val{font-size:20px;font-weight:800;margin-bottom:2px;}
+.stat-lbl{font-size:9.5px;color:var(--gray);font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+
+/* INFO BOXES */
+.ib{border-radius:11px;padding:12px 14px;margin-bottom:10px;font-size:12.5px;line-height:1.7;}
+.ib.green{background:rgba(0,230,118,.08);border:1px solid rgba(0,230,118,.2);color:var(--green);}
+.ib.amber{background:rgba(255,202,40,.08);border:1px solid rgba(255,202,40,.2);color:var(--amber);}
+.ib.red{background:rgba(255,82,82,.08);border:1px solid rgba(255,82,82,.2);color:var(--red);}
+.ib.blue{background:rgba(68,138,255,.08);border:1px solid rgba(68,138,255,.2);color:var(--blue);}
+.ib.teal{background:rgba(0,188,212,.08);border:1px solid rgba(0,188,212,.2);color:var(--teal);}
+.ib.purple{background:rgba(206,147,216,.08);border:1px solid rgba(206,147,216,.2);color:var(--purple);}
+
+/* SCHEDULE TABLE */
+.stbl{width:100%;border-collapse:collapse;font-size:12px;}
+.stbl th{background:var(--bg3);color:var(--teal);padding:7px 9px;text-align:left;font-weight:700;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;}
+.stbl td{padding:8px 9px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5;}
+.stbl tr:last-child td{border-bottom:none;}
+.stbl .study-row td{background:rgba(0,230,118,.04);}
+.stbl .namaz-row td{background:rgba(0,188,212,.04);}
+.stbl .sleep-row td{background:rgba(68,138,255,.06);}
+.tag{display:inline-block;padding:1px 7px;border-radius:8px;font-size:10px;font-weight:700;font-family:var(--mono);}
+
+/* PATTERN */
+.pattern-card{background:var(--bg3);border-radius:11px;padding:13px;margin-bottom:10px;border-left:4px solid var(--green);}
+.ps{display:flex;gap:9px;align-items:flex-start;margin-bottom:8px;}
+.ps:last-child{margin-bottom:0;}
+.ps-time{font-family:var(--mono);font-size:10.5px;color:var(--gray);width:94px;flex-shrink:0;padding-top:2px;}
+.ps-task{font-size:12.5px;line-height:1.55;}
+
+/* TODO */
+.week-hdr{font-size:12px;font-weight:700;padding:7px 12px;border-radius:9px;margin:14px 0 7px;display:flex;align-items:center;gap:7px;}
+.todo-item{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;background:var(--card);border:1px solid var(--border);border-radius:11px;margin-bottom:7px;cursor:pointer;transition:all .18s;user-select:none;}
+.todo-item:active{transform:scale(.98);}
+.todo-item.done{opacity:.45;}
+.todo-item.done .todo-text{text-decoration:line-through;}
+.todo-chk{width:20px;height:20px;border-radius:5px;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .18s;margin-top:1px;}
+.todo-item.done .todo-chk{background:var(--green);border-color:var(--green);color:var(--bg);}
+.todo-text{font-size:12.5px;line-height:1.6;}
+.s-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+.s-tag{font-size:10.5px;padding:3px 9px;border-radius:7px;font-weight:600;font-family:var(--mono);line-height:1.5;}
+
+/* SUBJECTS */
+.sub-card{border-radius:14px;border:1px solid var(--border);margin-bottom:10px;overflow:hidden;}
+.sub-hdr{padding:12px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;}
+.sub-hdr:active{opacity:.8;}
+.sub-ttl{font-size:14px;font-weight:700;display:flex;align-items:center;gap:9px;}
+.sub-body{display:none;padding:0 14px 14px;}
+.sub-body.open{display:block;}
+.ch-row{display:grid;grid-template-columns:56px 1fr auto;gap:8px;padding:9px 0;border-bottom:1px solid var(--border);align-items:start;font-size:12px;}
+.ch-row:last-child{border-bottom:none;}
+.ch-num{font-family:var(--mono);font-size:10px;color:var(--gray);padding-top:2px;}
+.ch-name{font-weight:700;margin-bottom:2px;font-size:12.5px;}
+.ch-topics{font-size:11px;color:var(--gray);line-height:1.5;}
+.p-h{background:rgba(255,82,82,.15);color:#ff5252;}
+.p-m{background:rgba(255,202,40,.15);color:#ffca28;}
+.p-l{background:rgba(122,139,168,.15);color:#7a8ba8;}
+.pbadge{font-size:9.5px;font-family:var(--mono);padding:2px 7px;border-radius:5px;white-space:nowrap;font-weight:700;flex-shrink:0;}
+
+/* PDF RESOURCES */
+.pdf-cat{font-size:11px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.5px;margin:14px 0 6px;padding-left:2px;}
+.pdf-link{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:6px;cursor:pointer;text-decoration:none;color:inherit;transition:all .18s;}
+.pdf-link:active{transform:scale(.98);}
+.pdf-ico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.pdf-inf{flex:1;min-width:0;}
+.pdf-name{font-size:13px;font-weight:700;margin-bottom:2px;}
+.pdf-desc{font-size:11px;color:var(--gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pdf-arr{color:var(--gray);font-size:16px;flex-shrink:0;}
+
+/* YOUTUBE */
+.yt-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;}
+.yt-tab{padding:5px 12px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--gray);font-size:11px;font-weight:600;cursor:pointer;transition:all .18s;font-family:var(--sans);}
+.yt-tab.active{background:var(--red);color:#fff;border-color:var(--red);}
+.yt-row{display:flex;align-items:center;gap:9px;padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:6px;cursor:pointer;transition:all .18s;}
+.yt-row:active{transform:scale(.98);}
+.yt-ico{font-size:18px;flex-shrink:0;}
+.yt-ch{font-size:12.5px;font-weight:600;}
+.yt-q{font-size:10.5px;color:var(--gray);margin-top:1px;font-family:var(--mono);}
+.yt-open{color:var(--red);font-size:16px;margin-left:auto;flex-shrink:0;}
+
+/* CHATBOT */
+#chat-box{height:300px;overflow-y:auto;background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:9px;}
+.msg{max-width:88%;padding:9px 13px;border-radius:13px;font-size:12.5px;line-height:1.6;}
+.msg.user{background:var(--blue);color:#fff;align-self:flex-end;border-bottom-right-radius:3px;}
+.msg.bot{background:var(--card);border:1px solid var(--border);color:var(--white);align-self:flex-start;border-bottom-left-radius:3px;}
+.msg.bot h3{font-size:13px;color:var(--teal);margin-bottom:6px;font-weight:700;}
+.msg.bot ul{padding-left:16px;margin:5px 0;}
+.msg.bot li{margin-bottom:4px;}
+.msg.bot .formula{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:5px 9px;font-family:var(--mono);font-size:11px;color:var(--amber);margin:5px 0;}
+.msg.bot .important{background:rgba(0,230,118,.08);border-left:3px solid var(--green);padding:5px 9px;border-radius:0 6px 6px 0;margin:5px 0;font-size:12px;}
+.msg.bot .code-block{background:#0d1929;border:1px solid var(--border);border-radius:7px;padding:8px 10px;font-family:var(--mono);font-size:11px;color:#a8d8a8;margin:6px 0;overflow-x:auto;white-space:pre;}
+.msg.thinking{color:var(--gray);font-style:italic;font-size:12px;}
+.chat-input-row{display:flex;gap:7px;align-items:flex-end;}
+#chat-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:11px;padding:10px 12px;color:var(--white);font-family:var(--sans);font-size:12.5px;outline:none;resize:none;min-height:42px;max-height:100px;}
+#chat-input:focus{border-color:var(--green);}
+.chat-action-row{display:flex;gap:7px;margin-bottom:7px;flex-wrap:wrap;}
+.chat-act-btn{display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:9px;background:var(--bg3);border:1px solid var(--border);color:var(--gray);font-size:11.5px;cursor:pointer;font-family:var(--sans);transition:all .18s;font-weight:600;}
+.chat-act-btn:hover{border-color:var(--teal);color:var(--teal);}
+#chat-send{width:42px;height:42px;border-radius:11px;background:var(--green);border:none;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:all .18s;flex-shrink:0;}
+#chat-send:active{transform:scale(.92);}
+.img-preview{position:relative;display:inline-block;}
+.img-preview img{max-width:100%;max-height:120px;border-radius:8px;border:1px solid var(--border);}
+.img-rm{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;border:none;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.qp-list{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
+.qp{padding:5px 11px;border-radius:18px;background:var(--bg3);border:1px solid var(--border);font-size:11px;color:var(--gray);cursor:pointer;font-family:var(--sans);transition:all .18s;}
+.qp:hover{border-color:var(--teal);color:var(--teal);}
+
+/* TIMER */
+#timer-sec{background:linear-gradient(135deg,var(--bg3),#0d1929);border:1px solid var(--border);border-radius:18px;padding:18px;text-align:center;margin-bottom:14px;}
+.timer-disp{font-family:var(--mono);font-size:48px;font-weight:500;color:var(--green);letter-spacing:3px;margin:10px 0;}
+.timer-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;}
+.tbtn{padding:9px 20px;border-radius:18px;border:none;cursor:pointer;font-family:var(--sans);font-size:12.5px;font-weight:700;transition:all .18s;}
+.tbtn:active{transform:scale(.94);}
+.tbtn-s{background:var(--green);color:var(--bg);}
+.tbtn-p{background:var(--amber);color:var(--bg);}
+.tbtn-r{background:var(--bg3);color:var(--gray);border:1px solid var(--border);}
+.dur-opts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;}
+.dur-opt{padding:5px 12px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--gray);font-size:11px;font-weight:600;cursor:pointer;transition:all .18s;font-family:var(--mono);}
+.dur-opt.sel{background:var(--teal);color:var(--bg);border-color:var(--teal);}
+
+/* BLOCKER */
+.step-card{display:flex;gap:12px;padding:12px;background:var(--card);border:1px solid var(--border);border-radius:11px;margin-bottom:8px;}
+.step-num{width:30px;height:30px;border-radius:50%;background:var(--green);color:var(--bg);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.step-ttl{font-size:13px;font-weight:700;margin-bottom:5px;}
+.step-desc{font-size:12px;color:var(--gray);line-height:1.6;}
+.step-code{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:8px 10px;font-family:var(--mono);font-size:11px;color:var(--amber);margin-top:7px;line-height:1.8;}
+
+/* PROGRESS */
+.prog-wrap{background:var(--bg3);border-radius:20px;height:6px;overflow:hidden;margin-top:5px;}
+.prog-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--green),var(--teal));transition:width .5s ease;}
+
+/* COVER */
+.cover-title{font-size:26px;font-weight:800;line-height:1.2;margin-bottom:5px;}
+.cover-sub{font-size:13px;color:var(--gray);margin-bottom:18px;}
+.bismillah{font-size:20px;color:var(--teal);text-align:center;margin-bottom:18px;font-weight:600;}
+.spills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:16px;}
+.spill{padding:4px 11px;border-radius:9px;font-size:10.5px;font-weight:700;font-family:var(--mono);}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--green);color:var(--bg);padding:9px 18px;border-radius:18px;font-size:12.5px;font-weight:700;transition:transform .25s;z-index:9999;pointer-events:none;white-space:nowrap;}
+#toast.show{transform:translateX(-50%) translateY(0);}
+
+/* FOLDER */
+.folder-box{background:rgba(68,138,255,.06);border:1px solid rgba(68,138,255,.18);border-radius:10px;padding:12px;margin-bottom:7px;}
+.folder-ttl{font-size:12.5px;font-weight:700;color:var(--blue);margin-bottom:6px;}
+.folder-files{font-size:11px;color:var(--gray);line-height:1.9;font-family:var(--mono);}
+
+@media(max-width:400px){
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+  .timer-disp{font-size:38px;}
+  .cover-title{font-size:22px;}
+}
+</style>
+</head>
+<body>
+<nav id="topnav">
+  <button class="nav-btn active" onclick="showPage('home',this)">🏠 Home</button>
+  <button class="nav-btn" onclick="showPage('schedule',this)">⏰ Schedule</button>
+  <button class="nav-btn" onclick="showPage('todo',this)">✅ Todo</button>
+  <button class="nav-btn" onclick="showPage('subjects',this)">📚 Subjects</button>
+  <button class="nav-btn" onclick="showPage('resources',this)">🔗 PDFs</button>
+  <button class="nav-btn" onclick="showPage('youtube',this)">▶️ Videos</button>
+  <button class="nav-btn" onclick="showPage('chatbot',this)">🤖 AI Chat</button>
+  <button class="nav-btn" onclick="showPage('blocker',this)">🔒 Blocker</button>
+</nav>
+<div id="toast">✅</div>
+
+<!-- ═══════════ HOME ═══════════ -->
+<div class="page active" id="page-home">
+  <div style="padding-top:10px;">
+    <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+    <div class="cover-title">📚 Karachi Board Matric 2026</div>
+    <div class="cover-sub">10th Class · Science Computer Group · 26-Din Plan</div>
+    <div class="spills">
+      <span class="spill" style="background:rgba(255,82,82,.15);color:#ff5252;">⚡ Physics</span>
+      <span class="spill" style="background:rgba(206,147,216,.15);color:#ce93d8;">🧪 Chemistry</span>
+      <span class="spill" style="background:rgba(68,138,255,.15);color:#448aff;">💻 Computer</span>
+      <span class="spill" style="background:rgba(0,230,118,.15);color:#00e676;">📐 Maths</span>
+      <span class="spill" style="background:rgba(0,188,212,.15);color:#00bcd4;">🇬🇧 English</span>
+      <span class="spill" style="background:rgba(0,100,80,.4);color:#80cbc4;">🌊 Sindhi</span>
+      <span class="spill" style="background:rgba(255,152,0,.15);color:#ff9800;">🇵🇰 PST</span>
+    </div>
+    <div class="stats-row">
+      <div class="stat-pill"><div class="stat-val" style="color:var(--amber)" id="days-left">26</div><div class="stat-lbl">Days Left</div></div>
+      <div class="stat-pill"><div class="stat-val" style="color:var(--green)" id="tasks-done-h">0</div><div class="stat-lbl">Tasks Done</div></div>
+      <div class="stat-pill"><div class="stat-val" style="color:var(--teal)">7</div><div class="stat-lbl">Subjects</div></div>
+      <div class="stat-pill"><div class="stat-val" style="color:var(--blue)">6.5h</div><div class="stat-lbl">Daily Study</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📊 Overall Progress</div>
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--gray);margin-bottom:4px;"><span>26-Day Plan</span><span id="prog-pct">0%</span></div>
+      <div class="prog-wrap"><div class="prog-fill" id="prog-bar" style="width:0%"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--green)">🆕 NEW STUDY PATTERN</div>
+      <div class="ib green" style="margin-bottom:10px;">S1 = Subject A Chapter A padhna | S2 = Subject A Chapter B padhna | S3 = Dono chapters ka revision + MCQs</div>
+      <div class="pattern-card">
+        <div class="ps"><div class="ps-time">1:15–3:00 PM</div><div class="ps-task"><strong style="color:var(--red)">SESSION 1</strong> — Subject A, Chapter A: Naya chapter padhna (theory + definitions + formulas)</div></div>
+        <div class="ps"><div class="ps-time">3:45–5:30 PM</div><div class="ps-task"><strong style="color:var(--purple)">SESSION 2</strong> — Subject A, Chapter B: Agla chapter isi subject ka (ya dusra subject)</div></div>
+        <div class="ps"><div class="ps-time">6:30–7:30 PM</div><div class="ps-task"><strong style="color:var(--orange)">SESSION 3</strong> — Easy Subject (PST / English / Sindhi) — ek chapter ya topic</div></div>
+        <div class="ps"><div class="ps-time">8:00–10:00 PM</div><div class="ps-task"><strong style="color:var(--green)">SESSION 4 🔥</strong> — Aaj ke dono chapters ka deep revision + numericals / programs practice</div></div>
+        <div class="ps"><div class="ps-time">10:00–11:00 PM</div><div class="ps-task"><strong style="color:var(--amber)">MCQs</strong> — Aaj ke chapters ke 20+20 MCQs — phir so jao!</div></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px;">
+      <button onclick="document.querySelector('[onclick=\"showPage(\'todo\',this)\"]').click()" style="padding:13px;border-radius:13px;background:var(--green);color:var(--bg);border:none;font-family:var(--sans);font-size:13.5px;font-weight:700;cursor:pointer;">✅ Todo Plan</button>
+      <button onclick="document.querySelector('[onclick=\"showPage(\'blocker\',this)\"]').click()" style="padding:13px;border-radius:13px;background:var(--bg3);color:var(--amber);border:1px solid var(--border);font-family:var(--sans);font-size:13.5px;font-weight:700;cursor:pointer;">🔒 Phone Lock</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SCHEDULE ═══════════ -->
+<div class="page" id="page-schedule">
+  <div class="stitle"><span class="stitle-bar" style="background:var(--teal)"></span>Daily Schedule</div>
+  <div class="ib teal">⏰ Fajr (~5:15 AM) namaz → Neend 5:30–1:00 PM → 1:15 PM se padhai → 11 PM bilkul band</div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table class="stbl">
+      <thead><tr><th style="width:28%">Waqt</th><th>Activity</th><th style="width:16%">Waqt</th></tr></thead>
+      <tbody>
+        <tr class="namaz-row"><td><span class="tag" style="background:rgba(0,188,212,.2);color:var(--teal)">Fajr</span><br>~5:15 AM</td><td>🕌 Namaz-e-Fajr + Quran (2-3 Ayaat)</td><td>20 min</td></tr>
+        <tr class="sleep-row"><td><span class="tag" style="background:rgba(68,138,255,.2);color:var(--blue)">NEEND</span><br>5:30–1:00</td><td>💤 NEEND — Koi padhai nahi. Poori neend zaroor lo.</td><td>7.5 hrs</td></tr>
+        <tr><td>1:00–1:15</td><td>Uthna + Freshen up + Lunch 🍽️</td><td>15 min</td></tr>
+        <tr class="study-row"><td><span class="tag" style="background:rgba(0,230,118,.2);color:var(--green)">S1</span><br>1:15–3:00</td><td>📚 Subject A — Chapter A: Theory + definitions + write key points</td><td>1h 45m</td></tr>
+        <tr><td>3:00–3:15</td><td>Break ☕ — stretching, snack</td><td>15 min</td></tr>
+        <tr class="namaz-row"><td><span class="tag" style="background:rgba(0,188,212,.2);color:var(--teal)">Asr</span><br>~3:15</td><td>🕌 Asr Namaz</td><td>30 min</td></tr>
+        <tr class="study-row"><td><span class="tag" style="background:rgba(206,147,216,.2);color:var(--purple)">S2</span><br>3:45–5:30</td><td>📚 Subject A — Chapter B (ya Subject B Chapter A)</td><td>1h 45m</td></tr>
+        <tr><td>5:30–6:00</td><td>Break / Tea 🍵</td><td>30 min</td></tr>
+        <tr class="namaz-row"><td><span class="tag" style="background:rgba(0,188,212,.2);color:var(--teal)">Maghrib</span><br>~6:00</td><td>🕌 Maghrib Namaz + Dinner</td><td>30 min</td></tr>
+        <tr class="study-row"><td><span class="tag" style="background:rgba(255,152,0,.2);color:var(--orange)">S3</span><br>6:30–7:30</td><td>📚 Easy Subject — PST / English / Sindhi — 1 chapter/topic</td><td>1 hr</td></tr>
+        <tr class="namaz-row"><td><span class="tag" style="background:rgba(0,188,212,.2);color:var(--teal)">Isha</span><br>~7:30</td><td>🕌 Isha Namaz</td><td>30 min</td></tr>
+        <tr class="study-row"><td><span class="tag" style="background:rgba(0,230,118,.3);color:var(--green)">S4🔥</span><br>8:00–10:00</td><td>📚 BEST TIME — S1+S2 dono chapters deep revision + numericals/programs + past Qs</td><td>2 hrs</td></tr>
+        <tr class="study-row"><td><span class="tag" style="background:rgba(255,202,40,.2);color:var(--amber)">MCQs</span><br>10:00–11:00</td><td>📝 Chapter A ke 20 MCQs + Chapter B ke 20 MCQs = 40 total</td><td>1 hr</td></tr>
+        <tr><td><span class="tag" style="background:rgba(255,82,82,.2);color:var(--red)">REST</span><br>11:00 PM</td><td>🛌 Sab band — phone, padhai — No exceptions!</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="ib amber">★ Total: ~6.5 hrs/day | S4 (8-10 PM) = GOLD TIME — brain freshest!</div>
+
+  <div class="stitle" style="margin-top:18px;"><span class="stitle-bar" style="background:var(--green)"></span>Study Timer</div>
+  <div id="timer-sec">
+    <div class="dur-opts">
+      <div class="dur-opt sel" onclick="setDur(this,105)">S1/S2 1h45m</div>
+      <div class="dur-opt" onclick="setDur(this,60)">S3 1hr</div>
+      <div class="dur-opt" onclick="setDur(this,120)">S4 2hrs</div>
+      <div class="dur-opt" onclick="setDur(this,60)">MCQs 1hr</div>
+      <div class="dur-opt" onclick="setDur(this,25)">Pomodoro 25m</div>
+    </div>
+    <div class="timer-disp" id="timer-disp">1:45:00</div>
+    <div style="font-size:11.5px;color:var(--gray);">Session 1 — Chapter A padho</div>
+    <div class="timer-btns">
+      <button class="tbtn tbtn-s" onclick="timerStart()">▶ Start</button>
+      <button class="tbtn tbtn-p" onclick="timerPause()">⏸ Pause</button>
+      <button class="tbtn tbtn-r" onclick="timerReset()">↺ Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ TODO ═══════════ -->
+<div class="page" id="page-todo">
+  <div class="stitle"><span class="stitle-bar" style="background:var(--green)"></span>26-Din Todo Plan</div>
+  <div class="ib green">🆕 Pattern: S1=Ch A padhna | S2=Ch B padhna | S3=Easy subject | S4+MCQ=Dono chapters revision</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <div style="font-size:12.5px;color:var(--gray);"><span id="td-done">0</span> / <span id="td-total">0</span> days done</div>
+    <button onclick="resetTodo()" style="padding:5px 13px;border-radius:18px;background:var(--bg3);border:1px solid var(--border);color:var(--gray);font-size:11px;cursor:pointer;font-family:var(--sans);">Reset All</button>
+  </div>
+  <div id="todo-list"></div>
+</div>
+
+<!-- ═══════════ SUBJECTS ═══════════ -->
+<div class="page" id="page-subjects">
+  <div class="stitle"><span class="stitle-bar" style="background:var(--amber)"></span>All Subjects & Chapters</div>
+  <div class="ib amber">⚠️ Yeh actual Sindh Board / Karachi Board 2026 syllabus hai — sab chapters verified hain!</div>
+  <div id="subjects-list"></div>
+</div>
+
+<!-- ═══════════ PDF RESOURCES ═══════════ -->
+<div class="page" id="page-resources">
+  <div class="stitle"><span class="stitle-bar" style="background:var(--blue)"></span>PDF Resources</div>
+  <div class="ib blue">💡 Har subject ka alag section hai — direct links tap karke khulenge!</div>
+  <div id="pdf-list"></div>
+  <div class="stitle" style="margin-top:18px;"><span class="stitle-bar" style="background:var(--blue)"></span>Folder Structure</div>
+  <div class="ib amber">★ Phone: Files app → New Folder "Matric 2026" → 7 sub-folders banao → PDFs download karo</div>
+  <div id="folder-list"></div>
+</div>
+
+<!-- ═══════════ YOUTUBE ═══════════ -->
+<div class="page" id="page-youtube">
+  <div class="stitle"><span class="stitle-bar" style="background:var(--red)"></span>Chapter-wise Videos</div>
+  <div class="ib red">▶ Button dabao → YouTube pe exact chapter search khulega!</div>
+  <div class="yt-tabs" id="yt-tabs"></div>
+  <div id="yt-list"></div>
+</div>
+
+<!-- ═══════════ CHATBOT ═══════════ -->
+<div class="page" id="page-chatbot">
+  <div class="stitle"><span class="stitle-bar" style="background:var(--purple)"></span>AI Study Assistant</div>
+  
+  <!-- API KEY SETUP -->
+  <div id="api-setup-box" class="card" style="border-color:var(--amber);">
+    <div style="font-size:13px;font-weight:700;color:var(--amber);margin-bottom:8px;">🔑 API Key Setup (Ek baar karo)</div>
+    <div style="font-size:12px;color:var(--gray);line-height:1.7;margin-bottom:10px;">
+      Chatbot use karne ke liye free Anthropic API key chahiye:<br>
+      1. <a href="https://console.anthropic.com" target="_blank" style="color:var(--teal);">console.anthropic.com</a> pe jao<br>
+      2. Free account banao → "API Keys" → "Create Key"<br>
+      3. Key copy karo aur yahan paste karo 👇
+    </div>
+    <div style="display:flex;gap:8px;">
+      <input id="api-key-input" type="password" placeholder="sk-ant-api03-..." 
+        style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:9px 12px;color:var(--white);font-family:var(--mono);font-size:12px;outline:none;">
+      <button onclick="saveApiKey()" style="padding:9px 16px;border-radius:9px;background:var(--green);color:var(--bg);border:none;font-family:var(--sans);font-size:12.5px;font-weight:700;cursor:pointer;">Save</button>
+    </div>
+    <div id="api-key-status" style="font-size:11.5px;margin-top:6px;"></div>
+  </div>
+
+  <div class="ib teal" id="chatbot-ready-msg" style="display:none;">✅ API key set hai — chatbot ready! Images bhi upload kar sakte ho 📷</div>
+  
+  <div class="qp-list" id="qp-list"></div>
+  <div id="chat-box">
+    <div class="msg bot"><h3>Assalamu Alaikum! 👋</h3>Main tumhara Karachi Board Class 10 AI study assistant hun!<br><br>⬆️ Pehle API key setup karo (upar box mein)<br>✅ Phir koi bhi chapter ka sawaal pooch sakte ho<br>📷 Image upload karo — diagram, question, ya textbook page<br>⚡ Physics numericals, Chemistry equations, C++ programs — sab help milegi!</div>
+  </div>
+  <div id="img-preview-area" style="margin-bottom:7px;"></div>
+  <div class="chat-action-row">
+    <button class="chat-act-btn" onclick="document.getElementById('img-input').click()">📷 Image Upload</button>
+    <button class="chat-act-btn" onclick="document.getElementById('cam-input').click()">📸 Camera</button>
+    <button class="chat-act-btn" onclick="clearChat()">🗑 Clear</button>
+  </div>
+  <input type="file" id="img-input" accept="image/*" style="display:none" onchange="handleImg(this)">
+  <input type="file" id="cam-input" accept="image/*" capture="environment" style="display:none" onchange="handleImg(this)">
+  <div class="chat-input-row">
+    <textarea id="chat-input" placeholder="Pehle API key save karo, phir sawaal pooch..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+    <button id="chat-send" onclick="sendChat()">↑</button>
+  </div>
+</div>
+
+<!-- ═══════════ BLOCKER ═══════════ -->
+<div class="page" id="page-blocker">
+  <div class="stitle"><span class="stitle-bar" style="background:var(--red)"></span>Phone Blocker — Stay Focused</div>
+  <div class="ib red">⚠️ Phone = #1 enemy of studies. Yeh setup ek baar karo — phir automatic kaam karega!</div>
+  <div id="blocker-steps-el"></div>
+  <div class="stitle" style="margin-top:18px;"><span class="stitle-bar" style="background:var(--green)"></span>Screen Pinning (Android Built-in)</div>
+  <div id="pin-steps-el"></div>
+  <div class="stitle" style="margin-top:18px;"><span class="stitle-bar" style="background:var(--blue)"></span>Allowed vs Blocked Apps</div>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div><div style="color:var(--green);font-weight:700;font-size:12.5px;margin-bottom:7px;">✅ ALLOWED</div><div style="font-size:12px;line-height:2;color:var(--gray);">WhatsApp<br>Chrome / Google<br>YouTube (study only!)<br>Calculator<br>Clock / Alarm</div></div>
+      <div><div style="color:var(--red);font-weight:700;font-size:12.5px;margin-bottom:7px;">❌ BLOCKED</div><div style="font-size:12px;line-height:2;color:var(--gray);">Instagram<br>TikTok<br>Snapchat<br>All Games<br>YouTube Shorts</div></div>
+    </div>
+  </div>
+  <div class="ib amber">💡 Password Tip: Quran page number use karo jo aaj padhi (e.g. 284) — meaningful aur yaad rehti hai!</div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════════════
+
+const TODO_DATA = [
+  // ── WEEK 1 ── S1 & S2 = SAME subject, different chapters; S3 = easy subject; S4 = both revise
+  { week:"📅 WEEK 1: 11–17 March — Foundation", wc:"#ff5252", days:[
+    { date:"2026-03-11", day:"Day 1 — Tue 11 Mar",
+      s1:"⚡ PHYSICS Ch.10 Part A — Theory: wave equation v=fλ, transverse vs longitudinal, amplitude, frequency, period (definitions likhna)",
+      s2:"⚡ PHYSICS Ch.10 Part B — Numericals: wave speed, frequency, wavelength (5+ examples solve karo, steps likhna)",
+      s3:"🇵🇰 PST Ch.1 — Ideological Basis: Two-Nation Theory, Allama Iqbal, Quaid-e-Azam definitions",
+      s4:"🔥 REVISION: Physics Ch.10 dono parts + formulas card banao | MCQs: Physics 20 + PST 20" },
+    { date:"2026-03-12", day:"Day 2 — Wed 12 Mar",
+      s1:"⚡ PHYSICS Ch.11 Part A — Sound theory: speed 340m/s, characteristics (pitch, loudness, quality), reverberation",
+      s2:"⚡ PHYSICS Ch.11 Part B — Echo numericals: d=vt/2 (5 examples), SONAR, ultrasound medical uses, audible range 20Hz-20kHz",
+      s3:"🇬🇧 ENGLISH Unit 1 — The Voice of God: summary + word meanings + Unit 1.1 The Wise Caliph: key points",
+      s4:"🔥 REVISION: Physics Ch.11 complete + all echo numericals | MCQs: Physics 20 + English 20" },
+    { date:"2026-03-13", day:"Day 3 — Thu 13 Mar",
+      s1:"⚡ PHYSICS Ch.12 Part A — EM Spectrum order: Radio→Micro→IR→Visible→UV→X-ray→Gamma + properties table",
+      s2:"⚡ PHYSICS Ch.12 Part B — Uses of each wave: radio=broadcast, micro=cooking/radar, IR=remote, UV=sterilize, X-ray=medical, gamma=cancer",
+      s3:"🌊 SINDHI — 2 sabaq ka khulasa Urdu mein + grammar: Masdar aur Mazi forms",
+      s4:"🔥 REVISION: Physics Ch.12 complete table likhna from memory | MCQs: Physics 20 + Sindhi 20" },
+    { date:"2026-03-14", day:"Day 4 — Fri 14 Mar",
+      s1:"🧪 CHEMISTRY Ch.1 Part A — Reversible reactions (⇌), dynamic equilibrium, Kc expression writing (5 examples)",
+      s2:"🧪 CHEMISTRY Ch.1 Part B — Le Chatelier's Principle: concentration effect, pressure effect, temperature effect (examples likh kar samjhna)",
+      s3:"🇵🇰 PST Ch.2 — Pakistan Movement: Lahore Resolution 23 March 1940, Cabinet Mission, June 3rd Plan, Independence 14 August 1947",
+      s4:"🔥 REVISION: Chemistry Ch.1 complete + Kc practice | MCQs: Chemistry 20 + PST 20" },
+    { date:"2026-03-15", day:"Day 5 — Sat 15 Mar",
+      s1:"🧪 CHEMISTRY Ch.2 Part A — Acids & Bases: Arrhenius, Bronsted-Lowry, Lewis definitions; pH scale 0-14; indicators (litmus, phenolphthalein)",
+      s2:"🧪 CHEMISTRY Ch.2 Part B — Neutralization reactions (balance karo!), salt preparation (4 methods), important salt reactions write karo",
+      s3:"🇬🇧 ENGLISH Unit 2 — Dignity of Work: summary + Grammar: Verbs, Tenses & Sentences (all tenses table)",
+      s4:"🔥 REVISION: Chemistry Ch.2 all reactions write from memory | MCQs: Chemistry 20 + English 20" },
+    { date:"2026-03-16", day:"Day 6 — Sun 16 Mar — REVISION DAY 🔄",
+      s1:"🔄 REVISION: Physics Ch.10-12 — sab formulas ek page pe likhna; 10 MCQs per chapter practice",
+      s2:"🔄 REVISION: Chemistry Ch.1-2 — sab equations balance karo; Kc 5 examples; salt reactions confirm",
+      s3:"🇵🇰 PST Ch.3 — Constitution: 1956 (first), 1962, 1973 (current); Fundamental Rights; Parliament structure",
+      s4:"🔥 MCQ TEST: Physics Ch.10-12 (30 Qs) + Chemistry Ch.1-2 (30 Qs) — timed karo!" },
+    { date:"2026-03-17", day:"Day 7 — Mon 17 Mar",
+      s1:"⚡ PHYSICS Ch.13 Part A — Reflection: laws, curved mirrors, mirror formula 1/f=1/v+1/u, magnification m=-v/u (5 numericals)",
+      s2:"⚡ PHYSICS Ch.13 Part B — Refraction: Snell's law n₁sinθ₁=n₂sinθ₂, TIR + critical angle (3 numericals)",
+      s3:"🇬🇧 ENGLISH Unit 3 — King Bruce & Spider (poem): central idea + Grammar: Past Tense & Articles",
+      s4:"🔥 REVISION: Mirror + lens formulas, eye defects (myopia/hypermetropia) | MCQs: Physics 20 + English 20" },
+  ]},
+  // ── WEEK 2 ──
+  { week:"📅 WEEK 2: 18–24 March — Core Chapters", wc:"#ce93d8", days:[
+    { date:"2026-03-18", day:"Day 8 — Tue 18 Mar",
+      s1:"⚡ PHYSICS Ch.13 Part C — Lenses: convex/concave, lens formula 1/f=1/v-1/u, magnification (5 numericals); eye defects full revision",
+      s2:"⚡ PHYSICS Ch.14 Part A — Electrostatics: Coulomb's law F=kq₁q₂/r² (k=9×10⁹), electric field E=F/q (5 numericals solve karo)",
+      s3:"🇬🇧 ENGLISH Unit 4 — Social Media: summary + Grammar: Future Tense & Active/Passive Voice",
+      s4:"🔥 REVISION: Optics (Ch.13) full + Coulomb numericals | MCQs: Physics 20 + English 20" },
+    { date:"2026-03-19", day:"Day 9 — Wed 19 Mar",
+      s1:"⚡ PHYSICS Ch.14 Part B — Electric potential V=W/q, capacitor C=Q/V, series/parallel capacitors (5 numericals)",
+      s2:"⚡ PHYSICS Ch.15 Part A — Ohm's law V=IR, series R=R₁+R₂, parallel 1/R=1/R₁+1/R₂ (circuit diagrams + 5 numericals)",
+      s3:"📐 MATHS Unit 18 — Variations: direct y=kx, inverse xy=k, joint z=kxy (8 word problems solve karo)",
+      s4:"🔥 REVISION: Electrostatics complete + Ohm's law circuits | MCQs: Physics 20 + Maths 20" },
+    { date:"2026-03-20", day:"Day 10 — Thu 20 Mar",
+      s1:"⚡ PHYSICS Ch.15 Part B — Power P=VI=I²R=V²/R, energy E=Pt, household electricity kWh calculation (MOST board numericals!)",
+      s2:"⚡ PHYSICS Ch.16 Part A — Electromagnetism: magnetic force F=BIL, Fleming's Left-hand rule (motor), Fleming's Right-hand rule (generator)",
+      s3:"🇬🇧 ENGLISH Unit 5 — A Bad Dream: summary + Grammar: Number of Nouns & Modal Verbs",
+      s4:"🔥 REVISION: Power+energy 10 numericals + electromagnetic rules | MCQs: Physics 20 + English 20" },
+    { date:"2026-03-21", day:"Day 11 — Fri 21 Mar",
+      s1:"🧪 CHEMISTRY Ch.3 Part A — Organic Chemistry: functional groups (-OH,-COOH,-CHO,-NH₂,-COO-), IUPAC naming rules, prefixes meth/eth/prop/but",
+      s2:"🧪 CHEMISTRY Ch.3 Part B — IUPAC naming practice: 10 compounds name karo; structural vs condensed formulas; homologous series",
+      s3:"📐 MATHS Unit 19 Part A — Matrices: types, addition, subtraction, scalar multiplication, matrix multiplication",
+      s4:"🔥 REVISION: Chemistry Ch.3 naming (10 examples!) + matrix operations | MCQs: Chemistry 20 + Maths 20" },
+    { date:"2026-03-22", day:"Day 12 — Sat 22 Mar",
+      s1:"🧪 CHEMISTRY Ch.4 Part A — Hydrocarbons: Alkanes CₙH₂ₙ₊₂ (substitution reaction), Alkenes CₙH₂ₙ (addition reaction with H₂/Br₂)",
+      s2:"🧪 CHEMISTRY Ch.4 Part B — Alkynes CₙH₂ₙ₋₂ (addition), combustion reactions all, isomerism intro, methane/ethene/ethyne structures",
+      s3:"📐 MATHS Unit 19 Part B — Determinant ad-bc, Inverse A⁻¹=(1/|A|)×adj, solve 2 equations using matrices (3 examples)",
+      s4:"🔥 REVISION: Chemistry Ch.4 all reactions balanced + matrix inverse | MCQs: Chemistry 20 + Maths 20" },
+    { date:"2026-03-23", day:"Day 13 — Sun 23 Mar — REVISION DAY 🔄",
+      s1:"🔄 REVISION: Physics Ch.13-16 — all formulas write; 15 mixed numericals from past papers (timed!)",
+      s2:"🔄 REVISION: Chemistry Ch.3-4 — all reactions balanced; 10 IUPAC naming from memory",
+      s3:"🌊 SINDHI — Grammar: verb forms MCQs practice (20 Qs) + Darkhwast format likhna (1 complete)",
+      s4:"🔥 MCQ TEST: Physics Ch.13-16 (30 Qs) + Chemistry Ch.3-4 (30 Qs) timed!" },
+    { date:"2026-03-24", day:"Day 14 — Mon 24 Mar",
+      s1:"🧪 CHEMISTRY Ch.5 Part A — Biochemistry: carbohydrates (monosaccharide/disaccharide/polysaccharide), proteins (amino acids + peptide bond)",
+      s2:"🧪 CHEMISTRY Ch.5 Part B — Lipids (glycerol + fatty acids = triglyceride), Vitamins A/B/C/D sources + deficiency diseases, Enzymes",
+      s3:"📐 MATHS Unit 20 — Quadratic equations: discriminant b²-4ac, nature of roots, α+β=-b/a, αβ=c/a (5 examples)",
+      s4:"🔥 REVISION: Biochemistry complete + Quadratic examples | MCQs: Chemistry 20 + Maths 20" },
+  ]},
+  // ── WEEK 3 ──
+  { week:"📅 WEEK 3: 25–31 March — Completion + Past Papers", wc:"#448aff", days:[
+    { date:"2026-03-25", day:"Day 15 — Tue 25 Mar",
+      s1:"🧪 CHEMISTRY Ch.6 Part A — Atmosphere layers: troposphere/stratosphere/mesosphere/thermosphere/exosphere; air composition N₂78% O₂21%",
+      s2:"🧪 CHEMISTRY Ch.6 Part B — Greenhouse effect, ozone depletion (CFCs), acid rain equations: SO₂+H₂O→H₂SO₃, NOₓ reactions",
+      s3:"📐 MATHS Unit 21 Part A — Partial fractions Case 1: non-repeated linear factors A/(x-a)+B/(x-b) (10 examples!)",
+      s4:"🔥 REVISION: Atmosphere chapter complete + partial fractions Case 1 | MCQs: Chemistry 20 + Maths 20" },
+    { date:"2026-03-26", day:"Day 16 — Wed 26 Mar",
+      s1:"🧪 CHEMISTRY Ch.7 Part A — Water: hard water (Ca²⁺/Mg²⁺), temporary hardness Ca(HCO₃)₂ removed by boiling, permanent hardness CaSO₄",
+      s2:"🧪 CHEMISTRY Ch.7 Part B — Hardness removal: ion exchange, Na₂CO₃, distillation. Water pollution. Sewage treatment: 3 stages.",
+      s3:"📐 MATHS Unit 21 Part B — Partial fractions Case 2 (repeated factor) + Case 3 (quadratic) (10 more examples!)",
+      s4:"🔥 REVISION: Water chapter complete + all partial fraction cases | MCQs: Chemistry 20 + Maths 20" },
+    { date:"2026-03-27", day:"Day 17 — Thu 27 Mar",
+      s1:"🧪 CHEMISTRY Ch.8 Part A — Solvay Process (Na₂CO₃): raw materials, all steps, balanced equations, flow diagram draw karo",
+      s2:"🧪 CHEMISTRY Ch.8 Part B — Haber Process (N₂+3H₂⇌2NH₃, 450°C/200atm/Fe) + Contact Process H₂SO₄ (V₂O₅ catalyst, 450°C)",
+      s3:"📐 MATHS Unit 22 — Statistics: Mean=Σfx/Σf, Median formula, Mode formula for grouped data (5 complete examples)",
+      s4:"🔥 REVISION: Industrial processes ALL (draw flow diagrams from memory!) | MCQs: Chemistry 20 + Maths 20" },
+    { date:"2026-03-28", day:"Day 18 — Fri 28 Mar",
+      s1:"⚡ PHYSICS Ch.16 Part B — DC motor construction/working, AC generator; Transformer: Vs/Vp=Ns/Np (5 transformer numericals)",
+      s2:"⚡ PHYSICS Ch.17 Part A — P-N diode: forward bias (conducts) vs reverse bias (blocks); half-wave + full-wave rectification diagrams",
+      s3:"🇬🇧 ENGLISH Unit 6 — Speak Gently (poem) + Unit 7 — Nation's Strength + Beautiful Hand: summaries + Grammar: Conjunctions",
+      s4:"🔥 REVISION: Transformer numericals + diode circuits | MCQs: Physics 20 + English 20" },
+    { date:"2026-03-29", day:"Day 19 — Sat 29 Mar",
+      s1:"⚡ PHYSICS Ch.17 Part B — Transistors NPN/PNP, logic gates AND/OR/NOT/NAND/NOR — truth tables ALL likhna + Ch.20 Nuclear: α/β/γ rays",
+      s2:"💻 COMPUTER Unit 1-2 — C++ structure #include/cin/cout + data types/variables/operators (15 practice MCQs + 3 programs write)",
+      s3:"🇬🇧 ENGLISH Unit 8 — Problems of Karachi: summary + Grammar: Comparison of Adjectives + Essay: Problems of Karachi prepare",
+      s4:"🔥 REVISION: Logic gates + Nuclear + C++ basics | MCQs: Physics 20 + Computer 20" },
+    { date:"2026-03-30", day:"Day 20 — Sun 30 Mar",
+      s1:"💻 COMPUTER Unit 3 — if/else/switch programs: even-odd, largest of 3, grade calculator, positive/negative (sab likhna from scratch!)",
+      s2:"💻 COMPUTER Unit 4 — Loop programs: table, sum 1-n, factorial, Fibonacci, prime check, reverse number (SARE programs write karo!)",
+      s3:"🌊 SINDHI — Darkhwast 2 topics likhna + Khat (letter) format + Mazmoon: Eid ul Fitr prepare",
+      s4:"🔥 REVISION: ALL C++ programs write from memory — no notes! | MCQs: Computer 30 + Sindhi 20" },
+    { date:"2026-03-31", day:"Day 21 — Mon 31 Mar",
+      s1:"💻 COMPUTER Unit 5-6 — Functions (call by value/reference) + Arrays/Strings (strlen/strcpy/strcat) + 3 programs",
+      s2:"💻 COMPUTER Unit 7-8 — Networks: LAN/WAN/topologies/devices + Database: DBMS/SQL/primary key (mostly MCQs)",
+      s3:"📐 MATHS Unit 30 — Trigonometry: special angles TABLE 0°/30°/45°/60°/90° MEMORIZE + 3 Pythagorean identities",
+      s4:"🔥 REVISION: Computer all units MCQs + Trig special angles | MCQs: Computer 20 + Maths 20" },
+  ]},
+  // ── WEEK 4 — PAST PAPERS + FINAL SPRINT ──
+  { week:"📅 WEEK 4: 1–5 April — PAST PAPERS & FINAL SPRINT 🚀", wc:"#ffca28", days:[
+    { date:"2026-04-01", day:"Day 22 — Budh 1 Apr",
+      s1:"📄 PAST PAPER: Physics 2023 — timed solve (full paper). Circle every wrong answer.",
+      s2:"📄 PAST PAPER: Physics 2024 — timed solve. Note which chapters still weak.",
+      s3:"📄 PAST PAPER: English 2023 + 2024 — letter format check + grammar errors",
+      s4:"🔥 Fix Physics 2023+2024 mistakes NOW — revise those exact chapters | MCQs: Physics 30" },
+    { date:"2026-04-02", day:"Day 23 — Jumu'aat 2 Apr",
+      s1:"📄 PAST PAPER: Chemistry 2023 — timed solve. Mark industrial process questions.",
+      s2:"📄 PAST PAPER: Chemistry 2024 — timed. Draw all 3 industrial flow diagrams from memory.",
+      s3:"📄 PAST PAPER: Sindhi 2023 + 2024 — MCQ patterns + Darkhwast questions note karo",
+      s4:"🔥 Fix Chemistry mistakes + industrial processes final revision | MCQs: Chemistry 30" },
+    { date:"2026-04-03", day:"Day 24 — Hafta 3 Apr",
+      s1:"📄 PAST PAPER: Maths 2023 + 2024 — timed. Focus Units 18,19,20,21,22,30.",
+      s2:"📄 PAST PAPER: Computer 2023 + 2024 — write ALL programs from scratch, no notes!",
+      s3:"📄 PAST PAPER: PST 2023 + 2024 — dates, geography, constitution MCQs",
+      s4:"🔥 Fix Maths + Computer mistakes | MCQ MARATHON: 20/subject = 140 total!" },
+    { date:"2026-04-04", day:"Day 25 — Aahtwar 4 Apr — LIGHT DAY",
+      s1:"🌅 LIGHT: Physics ALL formulas on 1 page from memory + Chemistry all equations write",
+      s2:"🌅 LIGHT: Maths formulas (variations/matrices/trig) + Computer: write 6 key programs list",
+      s3:"🌅 LIGHT: English 5 letter formats write + Sindhi Darkhwast + PST key dates (5 min each)",
+      s4:"🛌 Bag pack karo, stationary check (pen/pencil/eraser/sharpener/ruler). 10 PM SO JAO!" },
+    { date:"2026-04-05", day:"Day 26 — Peer 5 Apr — EXAM EVE 🤲",
+      s1:"🤲 VERY LIGHT: 45 min max — sirf high-priority formulas dekho (Physics Ch.15 + Chemistry Ch.8)",
+      s2:"🤲 Dua karo + Tilawat + Mental tayyari. Allah par bharosa rakho. Sab mehnat ho chuki hai!",
+      s3:"—",
+      s4:"🌙 Raat 10 PM pe zaroor so jao. EXAM KAL HAI. اللہ آپکا حامی و ناصر ہو! 🤲" },
+  ]},
+];
+
+const SUBJECTS_DATA = [
+  { name:"Physics", icon:"⚡", color:"#ff5252", diff:"🔴 Hard", marks:75, time:"2-2.5 hrs/day",
+    chapters:[
+      { num:"Ch.10", name:"General Wave Properties", p:"h", topics:"Wave equation v=fλ. Amplitude, frequency f=1/T, wavelength, period. Transverse vs Longitudinal waves. Numericals on wave speed, frequency, wavelength." },
+      { num:"Ch.11", name:"Sound", p:"h", topics:"Speed of sound (340 m/s in air). Echo: d=vt/2. Reverberation. Ultrasound (SONAR — distance, medical imaging). Audible range 20Hz–20kHz. Musical instruments." },
+      { num:"Ch.12", name:"Electromagnetic Spectrum", p:"m", topics:"Complete order: Radio→Micro→IR→Visible→UV→X-ray→Gamma. Properties of each. Uses (radio=broadcast, micro=oven, IR=remote, UV=sterilize, X-ray=medical). All travel at c=3×10⁸ m/s." },
+      { num:"Ch.13", name:"Geometrical Optics", p:"h", topics:"Reflection laws. Mirror formula 1/f=1/v+1/u. Magnification m=-v/u. Refraction, Snell's law n₁sinθ₁=n₂sinθ₂. Total Internal Reflection + critical angle. Lens formula 1/f=1/v-1/u. Eye defects: myopia (concave lens), hypermetropia (convex lens)." },
+      { num:"Ch.14", name:"Electrostatics", p:"h", topics:"Coulomb's law F=kq₁q₂/r² (k=9×10⁹ Nm²/C²). Electric field E=F/q. Electric potential V=W/q. Capacitor C=Q/V. Series/parallel capacitors. Numericals on force, field, potential." },
+      { num:"Ch.15", name:"Current Electricity", p:"h", topics:"Ohm's law V=IR. Resistors: series R=R₁+R₂, parallel 1/R=1/R₁+1/R₂+... Power P=VI=I²R=V²/R. Energy E=Pt=VIt. Household electricity (kWh). MOST board numericals from here!" },
+      { num:"Ch.16", name:"Electromagnetism", p:"m", topics:"Magnetic force on current. F=BIL. Fleming's Left-hand rule (motor). Fleming's Right-hand rule (generator). DC motor construction. AC generator. Transformer: Vs/Vp=Ns/Np=Ip/Is. Step-up vs step-down." },
+      { num:"Ch.17", name:"Introductory Electronics", p:"m", topics:"P-type vs N-type semiconductors. P-N junction diode. Forward bias (conducts) vs reverse bias (blocks). Half-wave + full-wave rectification. Transistor NPN/PNP as switch/amplifier. Logic gates: AND, OR, NOT, NAND, NOR — truth tables MUST memorize!" },
+      { num:"Ch.20", name:"Nuclear Structure", p:"l", topics:"Atomic nucleus: protons+neutrons. α-rays (He nucleus), β-rays (electrons), γ-rays (EM radiation) — properties comparison table. Half-life (time for half nuclei to decay). Nuclear fission (U-235) vs fusion. Uses (power, medicine) and hazards." },
+    ]
+  },
+  { name:"Chemistry", icon:"🧪", color:"#ce93d8", diff:"🟠 Hard", marks:75, time:"1.5-2 hrs/day",
+    chapters:[
+      { num:"Ch.1", name:"Chemical Equilibrium", p:"h", topics:"Reversible reactions (⇌) vs irreversible. Dynamic equilibrium. Equilibrium constant Kc=[products]/[reactants]. Le Chatelier's Principle: concentration (add→shifts away), pressure (increase→shifts to fewer moles), temperature (increase→favors endothermic). Kc>1=products, Kc<1=reactants." },
+      { num:"Ch.2", name:"Acids, Bases & Salts", p:"h", topics:"Arrhenius (H⁺ donor/OH⁻ donor), Bronsted-Lowry (proton donor/acceptor), Lewis (electron pair acceptor/donor). pH scale 0-14. Indicators: litmus (red/blue), phenolphthalein (colorless/pink), methyl orange. Neutralization: acid+base→salt+water. Salt preparation: 4 methods. BALANCE ALL REACTIONS!" },
+      { num:"Ch.3", name:"Organic Chemistry", p:"h", topics:"Carbon compounds, functional groups: alcohol -OH, carboxylic acid -COOH, aldehyde -CHO, amine -NH₂, ester -COO-. IUPAC nomenclature: meth(1) eth(2) prop(3) but(4) pent(5) hex(6). Homologous series. Structural, molecular, condensed formulas." },
+      { num:"Ch.4", name:"Hydrocarbons", p:"m", topics:"Saturated: Alkanes CₙH₂ₙ₊₂ (single bonds, substitution reaction with Cl₂/light). Unsaturated: Alkenes CₙH₂ₙ (double bond, addition reaction with H₂/Br₂/HCl), Alkynes CₙH₂ₙ₋₂ (triple bond, addition). Combustion reactions. Isomerism intro." },
+      { num:"Ch.5", name:"Biochemistry", p:"m", topics:"Carbohydrates: monosaccharides (glucose), disaccharides (sucrose), polysaccharides (starch). Proteins: amino acids joined by peptide bonds. Lipids: glycerol + 3 fatty acids (triglyceride). Vitamins A/B/C/D — sources and deficiency diseases. Enzymes = biological catalysts." },
+      { num:"Ch.6", name:"Environmental Chemistry I (Atmosphere)", p:"m", topics:"Atmosphere layers: troposphere (weather), stratosphere (ozone), mesosphere, thermosphere, exosphere. Air composition: N₂ 78%, O₂ 21%, Ar 0.9%, CO₂ 0.03%. Greenhouse gases (CO₂, CH₄, water vapor). Ozone depletion (CFCs break O₃). Acid rain: SO₂+H₂O→H₂SO₃, NOₓ+H₂O→HNO₃." },
+      { num:"Ch.7", name:"Environmental Chemistry II (Water)", p:"m", topics:"Hard water (Ca²⁺, Mg²⁺ ions). Temporary hardness (Ca(HCO₃)₂) — removed by boiling. Permanent hardness (CaSO₄) — removed by ion exchange, Na₂CO₃, distillation. Soft water lathers easily. Water pollution sources. Sewage treatment (primary: screening, secondary: biological, tertiary: chemical)." },
+      { num:"Ch.8", name:"Chemical Industries", p:"h", topics:"Solvay Process (Na₂CO₃): NaCl+NH₃+CO₂+H₂O→NaHCO₃→Na₂CO₃. Haber Process (NH₃): N₂+3H₂⇌2NH₃ at 450°C, 200 atm pressure, Fe catalyst. Contact Process (H₂SO₄): S+O₂→SO₂→SO₃+H₂O→H₂SO₄ (450°C, V₂O₅ catalyst). DRAW FLOW DIAGRAMS — comes EVERY YEAR!" },
+    ]
+  },
+  { name:"Computer Science", icon:"💻", color:"#448aff", diff:"🟡 Medium", marks:75, time:"1.5 hrs/day",
+    chapters:[
+      { num:"Unit 1", name:"Introduction to C++", p:"h", topics:"History of C++. Program structure: #include<iostream>, using namespace std;, int main(){...}. Input/output: cin>>, cout<<, endl. Compilation process: Source file→Compile→Object file→Link→Executable. Compiler vs Interpreter. Comments // and /* */." },
+      { num:"Unit 2", name:"Data Types & Operators", p:"h", topics:"Data types: int, float, double, char, bool, string. Variables: declaration and initialization. Arithmetic operators (+,-,*,/,%). Relational operators (==,!=,<,>,<=,>=). Logical operators (&&,||,!). Assignment operators (=,+=,-=). Increment ++ / Decrement -- (prefix/postfix)." },
+      { num:"Unit 3", name:"Control Structures", p:"h", topics:"if statement, if-else, nested if-else, else-if ladder. switch-case with break and default. Conditional/ternary operator ? :. Programs: even/odd check, positive/negative/zero, largest of 3 numbers, grade calculator (A/B/C/D/F), calculator using switch." },
+      { num:"Unit 4", name:"Loops", p:"h", topics:"for loop (syntax, initialization, condition, increment). while loop. do-while loop (executes at least once). break (exit loop) and continue (skip iteration). Programs: multiplication table, sum of 1 to n, factorial n!, Fibonacci series, prime number check, count digits, reverse number, pattern printing." },
+      { num:"Unit 5", name:"Functions", p:"m", topics:"Function declaration (prototype), definition, and call. Return types: void, int, float, char. Parameters (formal vs actual). Default parameters. Call by value vs call by reference. Scope: local vs global variables. Recursive functions (factorial, Fibonacci)." },
+      { num:"Unit 6", name:"Arrays & Strings", p:"m", topics:"1D array: declaration int arr[5], initialization, accessing elements arr[i], traversal with for loop. Array input/output. Searching: linear search. Sorting: bubble sort intro. Strings: char array vs string class. String functions: strlen(), strcpy(), strcat(), strcmp(), toupper(), tolower()." },
+      { num:"Unit 7", name:"Networks & Internet", p:"m", topics:"Types: LAN (local), MAN (city), WAN (worldwide), PAN (personal). Topologies: Bus, Star, Ring, Mesh — advantages/disadvantages. Devices: Hub (broadcasts), Switch (intelligent), Router (between networks), Modem. IP address, DNS, URL. Protocols: HTTP, FTP, SMTP, TCP/IP. Cyber security: viruses, firewall, phishing, hacking." },
+      { num:"Unit 8", name:"Database & IT Society", p:"l", topics:"DBMS (Database Management System). Concepts: Table, Record (row), Field (column), Primary key (unique). SQL basics: SELECT, INSERT INTO, WHERE. E-commerce (B2B, B2C). Online banking. Cyber crimes and legal framework. IT impact on society, education, business. Advantages and disadvantages of IT." },
+    ]
+  },
+  { name:"Mathematics", icon:"📐", color:"#00e676", diff:"🔴 Hard", marks:75, time:"1.5-2 hrs/day",
+    chapters:[
+      { num:"Unit 17", name:"Sets & Functions", p:"m", topics:"Set notation. Union A∪B, Intersection A∩B, Complement A', Difference A-B. Venn diagrams (2 and 3 sets). Types of functions: one-to-one (injective), onto (surjective), bijective. Composition of functions. Domain and Range." },
+      { num:"Unit 18", name:"Variations", p:"h", topics:"Direct variation: y=kx (k=constant of variation). Inverse variation: xy=k or y=k/x. Joint variation: z=kxy. Combined variation. Finding k from given values. WORD PROBLEMS — always in board! Practice 10+ word problems." },
+      { num:"Unit 19", name:"Matrices", p:"h", topics:"Types: row, column, square, identity, zero, symmetric, skew-symmetric, diagonal. Operations: addition, subtraction, scalar multiplication, matrix multiplication (rows×columns). Transpose Aᵀ. Determinant |A|=ad-bc for 2×2. Inverse A⁻¹=(1/|A|)×adj(A). Solve Ax=B for x: x=A⁻¹B." },
+      { num:"Unit 20", name:"Quadratic Equations", p:"h", topics:"Standard form ax²+bx+c=0. Discriminant Δ=b²-4ac: Δ>0 (two distinct real roots), Δ=0 (equal roots), Δ<0 (no real roots/complex). Sum of roots α+β=-b/a. Product of roots αβ=c/a. Form equation from given roots: x²-(α+β)x+αβ=0. Quadratic formula." },
+      { num:"Unit 21", name:"Partial Fractions", p:"h", topics:"Proper fraction (degree numerator < denominator). Case 1: Non-repeated linear factors → A/(x-a)+B/(x-b). Case 2: Repeated linear factor → A/(x-a)+B/(x-a)². Case 3: Non-repeated irreducible quadratic → (Ax+B)/(x²+bx+c). EASY FULL MARKS — practice 15 examples!" },
+      { num:"Unit 22", name:"Statistics", p:"h", topics:"Frequency distribution table. Class intervals, class boundaries, class mark. Mean: x̄=Σfx/Σf (for grouped data). Median: Lm+(n/2-F)/f×h. Mode: Lm+(f₁-f₀)/(2f₁-f₀-f₂)×h. Cumulative frequency. Ogive (cumulative frequency curve). Range, Variance σ²=Σf(x-x̄)²/Σf, Standard deviation σ." },
+      { num:"Unit 23-24", name:"Theorem of Pythagoras & Ratio", p:"m", topics:"Pythagoras theorem: a²+b²=c². Proof. Converse. Applications. Proportion theorems: componendo (a/b→(a+b)/b), dividendo ((a-b)/b), alternendo (a/c=b/d), invertendo. Cross multiplication. Proofs and applications in triangles." },
+      { num:"Unit 25-29", name:"Circle Theorems", p:"m", topics:"Chord properties: perpendicular from center bisects chord; equal chords equidistant from center. Tangent from external point: two tangents equal. Tangent perpendicular to radius. Angle in semicircle = 90°. Inscribed angle = half central angle. Cyclic quadrilateral: opposite angles sum = 180°. Alternate segment theorem." },
+      { num:"Unit 30", name:"Trigonometry", p:"h", topics:"Trigonometric ratios: sinθ=opp/hyp, cosθ=adj/hyp, tanθ=opp/adj. Reciprocals: cosecθ, secθ, cotθ. Special angles TABLE (0°,30°,45°,60°,90°) — MEMORIZE! Pythagorean identities: sin²θ+cos²θ=1, 1+tan²θ=sec²θ, 1+cot²θ=cosec²θ. Solve right-angled triangles. Angle of elevation and depression." },
+    ]
+  },
+  { name:"English", icon:"🇬🇧", color:"#00bcd4", diff:"🟡 Medium", marks:75, time:"45-60 min/day",
+    note:"Sindh Board New Book (2022) — 10 Units. Each unit has: Prose/Poem + Grammar section",
+    chapters:[
+      { num:"Unit 1", name:"The Voice of God (Poem) + The Wise Caliph (Prose)", p:"h", topics:"Voice of God: Man climbs steeple to hear God, told to serve humanity. Wise Caliph: Horse ownership dispute — Harun al-Rashid's judgment. Grammar: Capitalization & Punctuation." },
+      { num:"Unit 2", name:"Dignity of Work (Prose)", p:"h", topics:"Hard work as basis of dignity. Labour and people's rights. Dignity in manual work. Grammar: Verbs, Tenses and Sentences — all tenses revision." },
+      { num:"Unit 3", name:"King Bruce and the Spider (Poem)", p:"m", topics:"Robert Bruce learns perseverance from a spider. Never give up message. Grammar: Past Tense and Articles (a, an, the rules)." },
+      { num:"Unit 4", name:"Social Media (Prose)", p:"h", topics:"Social media advantages/disadvantages, impact on youth, responsible use. Grammar: Future Tense and Active & Passive Voice — all forms." },
+      { num:"Unit 5", name:"A Bad Dream (Prose)", p:"m", topics:"Story about effects of violence/bad content. Central idea: be careful about what you expose your mind to. Grammar: Number of Nouns and Modal Verbs (can, could, may, might, shall, should, will, would, must)." },
+      { num:"Unit 6", name:"Speak Gently (Poem)", p:"m", topics:"Poem about speaking kindly and gently. Treat others with compassion, especially children and old. Grammar: Prepositions — types and uses." },
+      { num:"Unit 7", name:"A Nation's Strength (Poem) + Beautiful Hand (Prose)", p:"h", topics:"Nation's Strength (Emerson): Nation's power lies in its brave men, not gold. Beautiful Hand: Hard work makes hands beautiful. Grammar: Conjunctions and Interjections." },
+      { num:"Unit 8", name:"Problems of Karachi (Prose)", p:"h", topics:"Major problems: population explosion, water shortage, traffic, pollution, power cuts, crime. Solutions suggested. Important for: essay writing! Grammar: Comparison of Adjectives." },
+      { num:"Unit 9", name:"A Village Fair (Prose)", p:"m", topics:"Description of a traditional village fair in Pakistan — colorful, cultural aspects. Grammar: Direct and Indirect Speech (reporting verbs, tense changes, pronoun changes)." },
+      { num:"Unit 10", name:"Shopping / Additional Chapters", p:"m", topics:"Shopping in Pakistan — traditional bazaars vs modern malls. Grammar: Punctuation marks and their uses." },
+      { num:"Grammar", name:"Complete Grammar Section", p:"h", topics:"All 12 tenses (Simple/Continuous/Perfect × Past/Present/Future). Active↔Passive voice (all tenses). Direct↔Indirect speech. Articles a/an/the. Modal verbs. Prepositions. Conjunctions. Comparison of adjectives." },
+      { num:"Writing", name:"Letters, Essays & Applications", p:"h", topics:"Formal letters: fee concession, leave application, complaint to editor, job application. Informal letter to friend. Essays (5 topics): Problems of Karachi, My Aim in Life, Science & Technology, Importance of Education, Environmental Pollution. Comprehension: unseen passages." },
+    ]
+  },
+  { name:"Sindhi", icon:"🌊", color:"#80cbc4", diff:"🔴 Hard for you", marks:75, time:"1 hr/day",
+    note:"Sindh Board Sindhi Textbook — Nasr (Prose) + Nazm (Poetry) + Qawaid (Grammar) + Darkhwast/Khat",
+    chapters:[
+      { num:"Sabaq 1", name:"Pehlo Sabaq (Prose 1)", p:"h", topics:"First prose lesson. Khulasa (summary) in Urdu — 3-4 main points + central idea. Word meanings + MCQs." },
+      { num:"Sabaq 2", name:"Doyo Sabaq (Prose 2)", p:"h", topics:"Second prose lesson. Khulasa in Urdu. Short answers practice. MCQs from vocabulary and content." },
+      { num:"Sabaq 3", name:"Trijo Sabaq (Prose 3)", p:"h", topics:"Third prose lesson. Central idea + lesson moral. MCQs." },
+      { num:"Sabaq 4", name:"Chautho Sabaq (Prose 4)", p:"m", topics:"Fourth prose lesson. Summary + questions. Vocabulary meaning." },
+      { num:"Sabaq 5", name:"Panjmo Sabaq (Prose 5)", p:"m", topics:"Fifth prose lesson. Summary + important MCQs." },
+      { num:"Nazm 1-3", name:"Poetry Sections (3 Poems)", p:"l", topics:"Central idea/theme of each poem in Urdu — 2-3 lines enough. Direct poem questions are rare in MCQs. Poet name + title memorize." },
+      { num:"Qawaid", name:"Grammar (HIGHEST MCQ SOURCE!)", p:"h", topics:"Masdar (root form), Mazi (past tense), Muzari (present/continuous), Mustaqbil (future). Gender rules: masculine/feminine. Singular/plural. Verb forms and conjugation. Idioms/Muhavre with meanings. 70% of MCQ section!" },
+      { num:"Darkh.", name:"Darkhwast (Formal Application)", p:"h", topics:"FORMAT: خدمت ۾ + Principal جناب + موضوع + body + آپجو تابعدار + نالو + تاريخ. Topics: Fee concession, Sick leave, Library books, Sports equipment. GUARANTEED MARKS — format solid karo!" },
+      { num:"Khat", name:"Informal Letter (Khat)", p:"m", topics:"Dost ya relative ko letter. Format simple. Topics: Eid Mubarak, Exam preparation, Holiday plan, Invitation. 8-10 sentences enough for full marks." },
+      { num:"Mazmoon", name:"Essay (Mazmoon)", p:"m", topics:"Prepare 3 essays: (1) Mero Pasandidag Mazmoon (2) Eid ul Fitr (3) Pakistan. 10-12 sentences each. Intro + 3-4 points + conclusion." },
+    ]
+  },
+  { name:"Pakistan Studies", icon:"🇵🇰", color:"#ff9800", diff:"🟢 Easy", marks:50, time:"45 min/day",
+    note:"Sindh Board PST Textbook — Based on NEWER curriculum",
+    chapters:[
+      { num:"Ch.1", name:"Ideological Basis of Pakistan", p:"h", topics:"Two-Nation Theory — Muslims and Hindus are separate nations. Sir Syed Ahmad Khan's role. Allama Iqbal's vision (1930 Allahabad Address — Muslim state). Quaid-e-Azam's leadership. Islamic ideology as basis of Pakistan." },
+      { num:"Ch.2", name:"Making of Pakistan (1940-1947)", p:"h", topics:"Lahore Resolution 23 March 1940 — demand for separate homeland. Cabinet Mission Plan 1946 (3-tier federation). June 3rd Plan 1947 (partition accepted). Independence 14 August 1947. Key leaders: Quaid-e-Azam, Liaquat Ali Khan, Fatima Jinnah." },
+      { num:"Ch.3", name:"Constitutional Development", p:"m", topics:"Objectives Resolution 1949 (Islamic principles). Constitution 1956 (first constitution, Islamic Republic). Constitution 1962 (presidential). Constitution 1973 (current — parliamentary, federal). Fundamental Rights (Articles 9-28): life, liberty, equality, education." },
+      { num:"Ch.4", name:"Government Structure", p:"m", topics:"Federal: President (constitutional head), Prime Minister (executive head), Parliament (Senate 96 seats + National Assembly 336 seats). Provincial: Governor + Chief Minister + Provincial Assembly. Judiciary: Supreme Court, High Courts, Session Courts." },
+      { num:"Ch.5", name:"Economy of Pakistan", p:"m", topics:"Agriculture sector: wheat (main crop), cotton (white gold), rice, sugarcane, maize. Fishing, livestock, forestry. Industrial sector: textile (largest), cement, sugar, steel. CPEC (China-Pakistan Economic Corridor). Major exports (textiles, rice) and imports (machinery, oil)." },
+      { num:"Ch.6", name:"Geography of Pakistan", p:"h", topics:"Mountains: Karakoram (K2=8611m, 2nd highest world), Hindukush (Tirich Mir=7690m), Himalayas (Nanga Parbat=8126m). Rivers: Indus (main), Jhelum, Chenab, Ravi, Sutlej (Indus System). Dams: Tarbela (Indus, largest), Mangla (Jhelum). Climate zones: arid, semi-arid, humid." },
+      { num:"Ch.7", name:"Natural Resources", p:"l", topics:"Minerals: coal, iron ore, natural gas (Sui), oil (Potwar). Salt Range (largest salt mine). Forests: coniferous, tropical. Fisheries: marine (Karachi coast) and inland. Energy: coal, gas, oil, hydroelectric, nuclear." },
+      { num:"Ch.8-10", name:"Social Development & Foreign Policy", p:"l", topics:"Education system, literacy rate. Health sector challenges. Women's rights and empowerment. Pakistan's foreign policy: UN membership, OIC, SAARC, bilateral relations with China, USA, Saudi Arabia. Nuclear status." },
+    ]
+  },
+];
+
+const PDF_DATA = {
+  "Physics": [
+    { name:"Adamjee Physics Notes (Best!)", desc:"Ch.10-20, MCQs, past papers", ico:"📚", bg:"rgba(255,82,82,.15)", url:"https://adamjeecoaching.blogspot.com/2013/02/physics-notes-for-class-10th.html" },
+    { name:"Sabaq.pk Physics Videos+Notes", desc:"Chapter-wise free video lectures", ico:"🎬", bg:"rgba(255,82,82,.1)", url:"https://sabaq.pk/book-page.php?b=s&c=9-10&s=ph" },
+    { name:"ilmkidunya Physics Past Papers", desc:"2004-2025 past papers Karachi Board", ico:"📄", bg:"rgba(255,82,82,.1)", url:"https://www.ilmkidunya.com/papers/karachi-board/10th-class/physics" },
+    { name:"Taleem360 Physics Textbook PDF", desc:"Official STBB Physics Book PDF", ico:"📖", bg:"rgba(255,82,82,.08)", url:"https://www.taleem360.com/categories/10th-text-books-sindh" },
+  ],
+  "Chemistry": [
+    { name:"Adamjee Chemistry Notes (Best!)", desc:"All 8 chapters, equations, MCQs", ico:"🧪", bg:"rgba(206,147,216,.15)", url:"https://adamjeecoaching.blogspot.com/2013/02/chemistry-notes-for-class-10th.html" },
+    { name:"Sabaq.pk Chemistry Videos", desc:"Chapter-wise free lectures", ico:"🎬", bg:"rgba(206,147,216,.1)", url:"https://sabaq.pk/book-page.php?b=s&c=9-10&s=ch" },
+    { name:"ilmkidunya Chemistry Past Papers", desc:"2004-2025 Karachi Board", ico:"📄", bg:"rgba(206,147,216,.1)", url:"https://www.ilmkidunya.com/papers/karachi-board/10th-class/chemistry" },
+    { name:"Taleem360 Chemistry Textbook", desc:"Official STBB Chemistry Book", ico:"📖", bg:"rgba(206,147,216,.08)", url:"https://www.taleem360.com/categories/10th-text-books-sindh" },
+  ],
+  "Computer": [
+    { name:"Adamjee Computer Notes (Best!)", desc:"All units, C++ programs, MCQs", ico:"💻", bg:"rgba(68,138,255,.15)", url:"https://adamjeecoaching.blogspot.com/2013/02/computer-notes-for-class-10th.html" },
+    { name:"ilmkidunya Computer Past Papers", desc:"2004-2025 Karachi Board", ico:"📄", bg:"rgba(68,138,255,.1)", url:"https://www.ilmkidunya.com/papers/karachi-board/10th-class/computer-studies" },
+    { name:"Taleem360 Computer Textbook", desc:"Official STBB C++ Book PDF", ico:"📖", bg:"rgba(68,138,255,.08)", url:"https://www.taleem360.com/categories/10th-text-books-sindh" },
+    { name:"Taleemcorner Computer Notes", desc:"C++ programs + theory notes", ico:"📝", bg:"rgba(68,138,255,.08)", url:"https://taleemcorner.com/class-10-notes-sindh-board-all-subjects-2024/" },
+  ],
+  "Mathematics": [
+    { name:"Adamjee Maths Notes (Best!)", desc:"All units solved exercises, MCQs", ico:"📐", bg:"rgba(0,230,118,.15)", url:"https://adamjeecoaching.blogspot.com/2013/02/mathematics-notes-for-class-10th.html" },
+    { name:"Sabaq.pk Maths Videos", desc:"Chapter-wise video lectures", ico:"🎬", bg:"rgba(0,230,118,.1)", url:"https://sabaq.pk/book-page.php?b=s&c=10&s=ma" },
+    { name:"ilmkidunya Maths Past Papers", desc:"2004-2025 Karachi Board", ico:"📄", bg:"rgba(0,230,118,.1)", url:"https://www.ilmkidunya.com/papers/karachi-board/10th-class/mathematics" },
+    { name:"Taleem360 Maths Textbook", desc:"Official STBB Maths New Book", ico:"📖", bg:"rgba(0,230,118,.08)", url:"https://www.taleem360.com/categories/10th-text-books-sindh" },
+  ],
+  "English": [
+    { name:"Adamjee English Notes (Best!)", desc:"All 10 units, summaries, MCQs", ico:"🇬🇧", bg:"rgba(0,188,212,.15)", url:"https://adamjeecoaching.blogspot.com/2023/02/english-notes-for-class-10th.html" },
+    { name:"Perfect24u English Notes", desc:"Chapter 1-26 complete notes", ico:"📄", bg:"rgba(0,188,212,.1)", url:"https://www.perfect24u.com/sindh-karachi-board-class-10-eng-notes-chapter-1-to-26/" },
+    { name:"ilmkidunya English Past Papers", desc:"2004-2025 Karachi Board", ico:"📝", bg:"rgba(0,188,212,.1)", url:"https://www.ilmkidunya.com/papers/karachi-board/10th-class/english" },
+    { name:"Taleem360 English Textbook", desc:"STBB Secondary Stage English Book 2", ico:"📖", bg:"rgba(0,188,212,.08)", url:"https://www.taleem360.com/categories/10th-text-books-sindh" },
+    { name:"Taleemcorner English Notes", desc:"Chapter-wise notes + grammar", ico:"📚", bg:"rgba(0,188,212,.08)", url:"https://taleemcorner.com/class-10-english-notes-sindh-board/" },
+  ],
+  "Sindhi": [
+    { name:"Adamjee Sindhi Past Paper 2024", desc:"Latest pattern Sindhi paper", ico:"🌊", bg:"rgba(0,100,80,.3)", url:"https://adamjeecoaching.blogspot.com/2024/12/sindhi-10th-past-year-paper-2024.html" },
+    { name:"ilmkidunya Sindhi Past Papers", desc:"2004-2025 Karachi Board", ico:"📄", bg:"rgba(0,100,80,.25)", url:"https://www.ilmkidunya.com/papers/karachi-board/10th-class/sindhi" },
+    { name:"Taleem360 Sindhi Textbook", desc:"STBB Asaan Sindhi Textbook PDF", ico:"📖", bg:"rgba(0,100,80,.2)", url:"https://www.taleem360.com/categories/10th-text-books-sindh" },
+    { name:"Downloadclassnotes Sindhi", desc:"Class 10 Sindhi notes Sindh Board", ico:"📝", bg:"rgba(0,100,80,.2)", url:"https://www.downloadclassnotes.com/sindhi-notes-for-10th-class-for-sindh-boards-class-10-x-ssc-ii-matric/" },
+  ],
+  "Pakistan Studies": [
+    { name:"Adamjee PST Notes (Best!)", desc:"All chapters, MCQs, short+long Qs", ico:"🇵🇰", bg:"rgba(255,152,0,.15)", url:"https://adamjeecoaching.blogspot.com/2024/05/pakistan-studies-notes-for-class-10th.html" },
+    { name:"ilmkidunya PST Past Papers", desc:"2004-2025 Karachi Board", ico:"📄", bg:"rgba(255,152,0,.1)", url:"https://www.ilmkidunya.com/papers/karachi-board/10th-class/pakistan-studies-english" },
+    { name:"Taleem360 PST Textbook", desc:"Official STBB Pakistan Studies Book", ico:"📖", bg:"rgba(255,152,0,.08)", url:"https://www.taleem360.com/categories/10th-text-books-sindh" },
+    { name:"Taleemcorner PST Notes", desc:"Chapter-wise notes PDF", ico:"📚", bg:"rgba(255,152,0,.08)", url:"https://taleemcorner.com/class-10-pakistan-studies-notes-sindh-board/" },
+  ],
+  "All Subjects": [
+    { name:"Adamjee Coaching ⭐ BEST", desc:"All subjects — Karachi Board specific notes, MCQs, guess papers", ico:"🌟", bg:"rgba(0,230,118,.15)", url:"https://adamjeecoaching.blogspot.com/p/10th.html" },
+    { name:"ilmkidunya Past Papers Hub", desc:"All subjects 2004-2025 Karachi Board past papers", ico:"📋", bg:"rgba(255,202,40,.12)", url:"https://www.ilmkidunya.com/papers/karachi-board/10th-class/" },
+    { name:"Sabaq.pk Free Videos", desc:"Free chapter-wise video lectures all subjects", ico:"🎬", bg:"rgba(255,82,82,.1)", url:"https://sabaq.pk/" },
+    { name:"Taleem360 All Textbooks", desc:"All STBB official textbooks PDF download", ico:"📚", bg:"rgba(68,138,255,.1)", url:"https://www.taleem360.com/categories/10th-text-books-sindh" },
+    { name:"Taleemcorner Class 10", desc:"All subjects notes Sindh Board 2024", ico:"📝", bg:"rgba(206,147,216,.1)", url:"https://taleemcorner.com/class-10-notes-sindh-board-all-subjects-2024/" },
+    { name:"Perfect24u Notes Hub", desc:"Chapter 1-26 English + all subjects", ico:"💎", bg:"rgba(0,188,212,.1)", url:"https://www.perfect24u.com/sindh-textbook-board-karachi-class-10-book-pdf/" },
+  ],
+};
+
+const FOLDERS = [
+  { n:"📁 Physics/", f:["physics_textbook.pdf","adamjee_physics_notes.pdf","physics_pastpaper_2023.pdf","physics_pastpaper_2024.pdf","physics_pastpaper_2025.pdf"] },
+  { n:"📁 Chemistry/", f:["chemistry_textbook.pdf","adamjee_chemistry_notes.pdf","industrial_processes.pdf","chemistry_pastpaper_2023-25.pdf"] },
+  { n:"📁 Computer/", f:["computer_textbook.pdf","cpp_programs_list.pdf","adamjee_computer_notes.pdf","computer_pastpaper_2023-25.pdf"] },
+  { n:"📁 Mathematics/", f:["maths_textbook_new.pdf","maths_solved_exercises.pdf","maths_pastpaper_2023-25.pdf"] },
+  { n:"📁 English/", f:["english_book2_textbook.pdf","adamjee_english_notes.pdf","letter_templates.pdf","english_pastpaper_2023-25.pdf"] },
+  { n:"📁 Sindhi/", f:["sindhi_textbook.pdf","sindhi_grammar_rules.pdf","darkhwast_format.pdf","sindhi_pastpaper_2023-25.pdf"] },
+  { n:"📁 PST/", f:["pst_textbook.pdf","adamjee_pst_notes.pdf","pst_dates_key.pdf","pst_pastpaper_2023-25.pdf"] },
+];
+
+const YT_DATA = {
+  "Physics": [
+    { ch:"Ch.10 Waves", q:"Class 10 Physics Chapter 10 Wave Properties Sindh Board Urdu v=fλ" },
+    { ch:"Ch.11 Sound", q:"Sabaq Class 10 Physics Chapter 11 Sound echo ultrasound" },
+    { ch:"Ch.12 EM Spectrum", q:"Class 10 Physics Chapter 12 Electromagnetic Spectrum Sindh Board order" },
+    { ch:"Ch.13 Optics", q:"Sabaq Class 10 Physics Chapter 13 Geometrical Optics mirror lens formula numericals" },
+    { ch:"Ch.14 Electrostatics", q:"Class 10 Physics Chapter 14 Electrostatics Coulomb law numericals Sindh Board" },
+    { ch:"Ch.15 Current Elec.", q:"Sabaq Class 10 Physics Chapter 15 Current Electricity Ohm law numericals series parallel" },
+    { ch:"Ch.16 Electromagn.", q:"Class 10 Physics Chapter 16 Electromagnetism motor generator transformer Sindh Board" },
+    { ch:"Ch.17 Electronics", q:"Class 10 Physics Chapter 17 Electronics diode transistor logic gates truth table Sindh" },
+    { ch:"Ch.20 Nuclear", q:"Class 10 Physics Chapter 20 Nuclear Structure radioactivity half life Sindh Board" },
+  ],
+  "Chemistry": [
+    { ch:"Ch.1 Equilibrium", q:"Class 10 Chemistry Chapter 1 Chemical Equilibrium Le Chatelier Principle Sindh Board" },
+    { ch:"Ch.2 Acids Bases", q:"Sabaq Class 10 Chemistry Chapter 2 Acids Bases Salts pH neutralization" },
+    { ch:"Ch.3 Organic", q:"Class 10 Chemistry Chapter 3 Organic Chemistry IUPAC Naming functional groups Sindh" },
+    { ch:"Ch.4 Hydrocarbons", q:"Class 10 Chemistry Chapter 4 Hydrocarbons Alkanes Alkenes Alkynes reactions Sindh Board" },
+    { ch:"Ch.5 Biochemistry", q:"Class 10 Chemistry Chapter 5 Biochemistry proteins carbohydrates lipids vitamins Sindh" },
+    { ch:"Ch.6 Atmosphere", q:"Class 10 Chemistry Chapter 6 Atmosphere greenhouse effect ozone acid rain Sindh Board" },
+    { ch:"Ch.7 Water", q:"Class 10 Chemistry Chapter 7 Water hardness treatment pollution Sindh Board" },
+    { ch:"Ch.8 Industries", q:"Solvay Process Haber Process Contact Process Class 10 Chemistry Sindh Board Karachi" },
+  ],
+  "Computer": [
+    { ch:"Unit 1 Intro C++", q:"C++ Introduction Class 10 Computer Science Sindh Board Karachi #include cin cout" },
+    { ch:"Unit 2 Data Types", q:"C++ Data Types Variables Operators Class 10 Sindh Board Karachi int float char" },
+    { ch:"Unit 3 if-else", q:"C++ if else switch case programs Class 10 Sindh Board even odd grade calculator" },
+    { ch:"Unit 4 Loops", q:"C++ for while loop programs factorial Fibonacci prime Class 10 Sindh Board Karachi" },
+    { ch:"Unit 5 Functions", q:"C++ Functions call by value reference Class 10 Computer Science Sindh Board" },
+    { ch:"Unit 6 Arrays", q:"C++ Arrays Strings strlen strcpy Class 10 Computer Science Sindh Board" },
+    { ch:"Unit 7 Networks", q:"Computer Networks LAN WAN topologies Bus Star Ring Class 10 Sindh Board Karachi" },
+    { ch:"Unit 8 Database", q:"Database DBMS SQL Class 10 Computer Science Sindh Board Karachi" },
+  ],
+  "Mathematics": [
+    { ch:"Unit 17 Sets", q:"Sets Functions Union Intersection Venn Diagram Class 10 Maths Sindh Board" },
+    { ch:"Unit 18 Variations", q:"Direct Inverse Joint Variation word problems Class 10 Maths Sindh Board Karachi" },
+    { ch:"Unit 19 Matrices", q:"Matrices Determinant Inverse solve equations Class 10 Maths Sindh Board Karachi" },
+    { ch:"Unit 20 Quadratic", q:"Quadratic Equations Discriminant nature roots Class 10 Maths Sindh Board" },
+    { ch:"Unit 21 Partial Fractions", q:"Partial Fractions all 3 cases Class 10 Maths Sindh Board easy full marks" },
+    { ch:"Unit 22 Statistics", q:"Statistics Mean Median Mode grouped data ogive Class 10 Maths Sindh Board" },
+    { ch:"Unit 23-24 Pythagoras", q:"Pythagoras theorem proof ratio proportion Class 10 Maths Sindh Board" },
+    { ch:"Unit 25-29 Circles", q:"Circle theorems chord tangent angle semicircle Class 10 Maths Sindh Board" },
+    { ch:"Unit 30 Trigonometry", q:"Trigonometry special angles identities Class 10 Maths Sindh Board Karachi table" },
+  ],
+  "English": [
+    { ch:"Unit 1 Voice of God + Wise Caliph", q:"Voice of God Wise Caliph Class 10 English Sindh Board summary MCQs" },
+    { ch:"Unit 2 Dignity of Work", q:"Dignity of Work Class 10 English Sindh Board Karachi summary questions" },
+    { ch:"Unit 3 King Bruce Spider", q:"King Bruce and the Spider Poem Class 10 English Sindh Board" },
+    { ch:"Unit 4 Social Media", q:"Social Media Class 10 English Sindh Board Karachi summary questions" },
+    { ch:"Unit 5 A Bad Dream", q:"A Bad Dream Class 10 English Sindh Board Karachi summary questions" },
+    { ch:"Unit 6 Speak Gently", q:"Speak Gently poem Class 10 English Sindh Board" },
+    { ch:"Unit 7 Nation's Strength + Beautiful Hand", q:"Nation's Strength Beautiful Hand Class 10 English Sindh Board" },
+    { ch:"Unit 8 Problems of Karachi", q:"Problems of Karachi Class 10 English Sindh Board essay essay" },
+    { ch:"Grammar: Tenses+Voice", q:"All 12 tenses Active Passive Voice Class 10 English Sindh Board Karachi" },
+    { ch:"Letter Writing", q:"Formal Informal Letter Writing Class 10 English Sindh Board Karachi format" },
+  ],
+  "Sindhi": [
+    { ch:"Prose Lessons", q:"Sindhi Class 10 Nasr prose summary Karachi Board Urdu explanation" },
+    { ch:"Grammar (Qawaid)", q:"Sindhi Grammar Class 10 Karachi Board verb forms Mazi Muzari Mustaqbil MCQs" },
+    { ch:"Application Format", q:"Sindhi Darkhwast application format Class 10 Karachi Board" },
+    { ch:"Essay (Mazmoon)", q:"Sindhi Mazmoon essay Class 10 Karachi Board Eid Pakistan" },
+  ],
+  "PST": [
+    { ch:"Ch.1 Ideology", q:"Ideological Basis Pakistan Two Nation Theory Class 10 PST Sindh Board" },
+    { ch:"Ch.2 Pakistan Movement", q:"Lahore Resolution 1940 Pakistan Movement Class 10 PST Sindh Board" },
+    { ch:"Ch.3 Constitution", q:"Pakistan Constitution 1973 Class 10 Pakistan Studies Sindh Board" },
+    { ch:"Ch.6 Geography", q:"Pakistan Geography mountains rivers K2 dams Class 10 PST Sindh Board" },
+  ],
+};
+
+const QUICK_PROMPTS = [
+  "Physics Ch.15 numericals solve karo",
+  "Chemistry Ch.8 Haber process",
+  "C++ factorial + Fibonacci likhao",
+  "Maths partial fractions example",
+  "English formal letter format",
+  "Sindhi darkhwast format",
+  "PST Lahore Resolution key points",
+  "Physics formulas list banao",
+];
+
+const BLOCKER_STEPS_DATA = [
+  { t:"Step 1: Download Stay Focused", d:'Play Store kholo → Search: "Stay Focused App Block Website Block" → Leap Fitness Group → INSTALL (Free, 4.5⭐, 10M+ downloads)', c:"Play Store → Search: Stay Focused App Block" },
+  { t:"Step 2: Grant Permissions", d:'App kholo → Allow permissions:\n✅ Usage Access: Settings → Usage Access → Stay Focused → Allow\n✅ Draw over other apps: Settings → Special app access → Draw over apps → Stay Focused → Allow\n(Dono zaroor allow karo!)', c:"Settings → Usage Access → Allow\nSettings → Draw Over Apps → Allow" },
+  { t:"Step 3: Set Your PIN", d:"App mein jao → Settings (⚙️ top right) → App Password → Set 6-digit PIN\n⚠️ Kisi ko batao nahi! Agar bhool jao — 24 hrs baad reset option aata hai.", c:"Stay Focused → ⚙️ Settings → App Password → Set PIN" },
+  { t:"Step 4: Block Apps", d:"Main screen → App Block → Manage Apps → Yeh BLOCK karo:\n❌ Instagram  ❌ TikTok  ❌ Snapchat\n❌ All Games  ❌ Facebook  ❌ YouTube Shorts\n✅ WhatsApp rakhna  ✅ Chrome rakhna", c:"App Block → Manage Apps → Toggle each app OFF" },
+  { t:"Step 5: Start Focus Session", d:"Main screen → Focus Duration set karo (e.g. 1h45m for Session 1) → START FOCUS\nAb blocked apps kaam nahi karengi! Back button se bhi kuch nahi hoga.", c:"Main screen → Set Duration → START FOCUS SESSION" },
+  { t:"Step 6: Schedule (Auto-Start)", d:"Main screen → Schedule → Add Schedule:\n⏰ Start: 1:15 PM | End: 11:00 PM | Days: All 7\nSave → Ab har roz automatic start hoga!", c:"Schedule → Add → 1:15PM to 11:00PM → All Days → Save" },
+  { t:"BONUS: Strict Mode", d:"Settings → Strict Mode ON → Iske baad session stop nahi ho sakti even with PIN until time khatam! Emergency ke liye avoid karo.", c:"Settings → Strict Mode → Toggle ON (optional)" },
+];
+
+const PIN_STEPS_DATA = [
+  { t:"Step 1: Enable Screen Pinning", d:"Settings → Security (ya Lock Screen) → Advanced → Screen Pinning → Turn ON", c:"Settings → Security → Screen Pinning → ON" },
+  { t:"Step 2: Pin Study App", d:"Jis app pe rehna chahte ho (e.g. notes app, PDF reader) use kholo → Recents button (square) dabao → App icon pe tap karo → 'Pin' select karo", c:"App kholo → Recents → App icon → Pin" },
+  { t:"Step 3: Unpin (Unlock)", d:"Back + Recents buttons ek saath 2-3 second hold karo → PIN ya Pattern poocha jayega → Enter karo → Unpin!", c:"Back + Recents (hold 2-3s) → Enter PIN" },
+  { t:"Limitation Note", d:"Screen pinning sirf ek app pin karta hai — baaki apps chhupate nahi. Full blocking ke liye Stay Focused better hai. Dono saath use karo!", c:"" },
+];
+
+// ══════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════
+let todoState = {};
+let currentYt = "Physics";
+let timerInterval = null;
+let timerSecs = 105*60, timerOrig = 105*60, timerRunning = false;
+let chatImgData = null;
+let pdfSubject = "All Subjects";
+let storedApiKey = '';
+
+try { todoState = JSON.parse(localStorage.getItem('ts26') || '{}'); } catch(e){}
+try { storedApiKey = localStorage.getItem('ant_key') || ''; } catch(e){}
+
+// ══════════════════════════════════════════════════════
+//  API KEY MANAGEMENT
+// ══════════════════════════════════════════════════════
+function saveApiKey() {
+  const val = document.getElementById('api-key-input').value.trim();
+  if(!val || !val.startsWith('sk-ant')) {
+    document.getElementById('api-key-status').innerHTML = '<span style="color:var(--red);">❌ Invalid key — "sk-ant..." se shuru hona chahiye</span>';
+    return;
+  }
+  storedApiKey = val;
+  try { localStorage.setItem('ant_key', val); } catch(e){}
+  document.getElementById('api-key-status').innerHTML = '<span style="color:var(--green);">✅ Key saved! Chatbot ready hai.</span>';
+  document.getElementById('api-setup-box').style.borderColor = 'var(--green)';
+  document.getElementById('chatbot-ready-msg').style.display = 'block';
+  document.getElementById('chat-input').placeholder = 'Koi bhi sawaal pooch... (Enter = send)';
+}
+
+function initChatbot() {
+  if(storedApiKey) {
+    document.getElementById('api-key-input').value = storedApiKey;
+    document.getElementById('api-key-status').innerHTML = '<span style="color:var(--green);">✅ Key saved hai — chatbot ready!</span>';
+    document.getElementById('api-setup-box').style.borderColor = 'var(--green)';
+    document.getElementById('chatbot-ready-msg').style.display = 'block';
+    document.getElementById('chat-input').placeholder = 'Koi bhi sawaal pooch... (Enter = send)';
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════
+function init() {
+  buildTodo();
+  buildSubjects();
+  buildPdfPage();
+  buildFolders();
+  buildYouTube();
+  buildBlockerSteps();
+  buildQuickPrompts();
+  updateStats();
+  updateTimerDisp();
+  initChatbot();
+}
+
+// ══════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  else document.querySelectorAll('.nav-btn').forEach(b=>{ if(b.textContent.toLowerCase().includes(id.slice(0,3))) b.classList.add('active'); });
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════════════════════════════════════
+//  TODO
+// ══════════════════════════════════════════════════════
+function buildTodo() {
+  const el = document.getElementById('todo-list');
+  el.innerHTML = '';
+  let total=0, done=0;
+  TODO_DATA.forEach(week => {
+    const wh = document.createElement('div');
+    wh.className = 'week-hdr';
+    wh.style.cssText = `background:${week.wc}20;border:1px solid ${week.wc}40;color:${week.wc};`;
+    wh.textContent = week.week;
+    el.appendChild(wh);
+    week.days.forEach(day => {
+      total++;
+      const k = day.date;
+      const isDone = !!todoState[k];
+      if(isDone) done++;
+      const item = document.createElement('div');
+      item.className = 'todo-item' + (isDone ? ' done' : '');
+      item.innerHTML = `
+        <div class="todo-chk">${isDone ? '✓' : ''}</div>
+        <div style="flex:1;">
+          <div class="todo-text" style="font-weight:700;margin-bottom:5px;">${day.day}</div>
+          <div class="s-tags">
+            <div class="s-tag" style="background:rgba(255,82,82,.15);color:#ff5252;">📖 S1: ${day.s1}</div>
+            <div class="s-tag" style="background:rgba(206,147,216,.15);color:#ce93d8;">📖 S2: ${day.s2}</div>
+            ${day.s3 !== '—' ? `<div class="s-tag" style="background:rgba(255,152,0,.15);color:#ff9800;">📝 S3: ${day.s3}</div>` : ''}
+            <div class="s-tag" style="background:rgba(0,230,118,.12);color:#00e676;">🔥 S4+MCQ: ${day.s4}</div>
+          </div>
+        </div>`;
+      item.onclick = () => toggleTodo(k, item);
+      el.appendChild(item);
+    });
+  });
+  document.getElementById('td-done').textContent = done;
+  document.getElementById('td-total').textContent = total;
+}
+
+function toggleTodo(k, el) {
+  todoState[k] = !todoState[k];
+  try { localStorage.setItem('ts26', JSON.stringify(todoState)); } catch(e){}
+  el.classList.toggle('done');
+  el.querySelector('.todo-chk').textContent = todoState[k] ? '✓' : '';
+  updateStats();
+  showToast(todoState[k] ? '✅ Done!' : '↩ Undone');
+}
+
+function resetTodo() {
+  if(!confirm('Sab reset karo?')) return;
+  todoState = {};
+  try { localStorage.setItem('ts26', '{}'); } catch(e){}
+  buildTodo(); updateStats();
+}
+
+function updateStats() {
+  const total = TODO_DATA.reduce((s,w)=>s+w.days.length,0);
+  const done = Object.values(todoState).filter(Boolean).length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('tasks-done-h').textContent = done;
+  document.getElementById('prog-pct').textContent = pct+'%';
+  document.getElementById('prog-bar').style.width = pct+'%';
+  const diff = Math.max(0, Math.ceil((new Date('2026-04-07') - new Date())/(1000*60*60*24)));
+  document.getElementById('days-left').textContent = diff;
+}
+
+// ══════════════════════════════════════════════════════
+//  SUBJECTS
+// ══════════════════════════════════════════════════════
+function buildSubjects() {
+  const el = document.getElementById('subjects-list');
+  SUBJECTS_DATA.forEach((sub,si) => {
+    const card = document.createElement('div');
+    card.className = 'sub-card';
+    card.style.background = 'var(--card)';
+    const hdr = document.createElement('div');
+    hdr.className = 'sub-hdr';
+    hdr.style.borderLeft = `4px solid ${sub.color}`;
+    hdr.innerHTML = `
+      <div class="sub-ttl">
+        <span style="font-size:19px;">${sub.icon}</span>
+        <div>
+          <div>${sub.name}</div>
+          <div style="font-size:10.5px;color:var(--gray);font-weight:400;margin-top:1px;">${sub.diff} · ${sub.marks} marks · ${sub.time}</div>
+        </div>
+      </div>
+      <div style="font-size:16px;color:var(--gray);transition:.2s;" id="arr${si}">▼</div>`;
+    const body = document.createElement('div');
+    body.className = 'sub-body';
+    body.id = 'bd'+si;
+    if(sub.note) {
+      const noteEl = document.createElement('div');
+      noteEl.className = 'ib teal';
+      noteEl.style.marginBottom = '8px';
+      noteEl.textContent = '📖 ' + sub.note;
+      body.appendChild(noteEl);
+    }
+    sub.chapters.forEach(ch => {
+      const row = document.createElement('div');
+      row.className = 'ch-row';
+      const pc = ch.p==='h'?'p-h':ch.p==='m'?'p-m':'p-l';
+      const pt = ch.p==='h'?'⭐⭐⭐':ch.p==='m'?'⭐⭐':'⭐';
+      row.innerHTML = `<div class="ch-num">${ch.num}</div><div><div class="ch-name">${ch.name}</div><div class="ch-topics">${ch.topics}</div></div><div class="pbadge ${pc}">${pt}</div>`;
+      body.appendChild(row);
+    });
+    hdr.onclick = () => {
+      body.classList.toggle('open');
+      document.getElementById('arr'+si).textContent = body.classList.contains('open') ? '▲' : '▼';
+    };
+    card.appendChild(hdr); card.appendChild(body);
+    el.appendChild(card);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  PDF RESOURCES
+// ══════════════════════════════════════════════════════
+function buildPdfPage() {
+  const el = document.getElementById('pdf-list');
+  const subjects = Object.keys(PDF_DATA);
+  // Tabs
+  const tabsEl = document.createElement('div');
+  tabsEl.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;';
+  subjects.forEach(s => {
+    const btn = document.createElement('button');
+    btn.style.cssText = 'padding:5px 12px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--gray);font-size:11px;font-weight:600;cursor:pointer;font-family:var(--sans);transition:all .18s;';
+    btn.textContent = s === 'All Subjects' ? '🌟 All' : s;
+    if(s === 'All Subjects') { btn.style.background='var(--blue)'; btn.style.color='#fff'; btn.style.borderColor='var(--blue)'; }
+    btn.onclick = () => {
+      tabsEl.querySelectorAll('button').forEach(b=>{ b.style.background='var(--bg3)'; b.style.color='var(--gray)'; b.style.borderColor='var(--border)'; });
+      btn.style.background='var(--blue)'; btn.style.color='#fff'; btn.style.borderColor='var(--blue)';
+      renderPdfLinks(linksEl, s);
+    };
+    tabsEl.appendChild(btn);
+  });
+  el.appendChild(tabsEl);
+  const linksEl = document.createElement('div');
+  el.appendChild(linksEl);
+  renderPdfLinks(linksEl, 'All Subjects');
+}
+
+function renderPdfLinks(el, subject) {
+  el.innerHTML = '';
+  const links = PDF_DATA[subject] || [];
+  links.forEach(link => {
+    const a = document.createElement('a');
+    a.href = link.url; a.target = '_blank'; a.className = 'pdf-link';
+    a.innerHTML = `<div class="pdf-ico" style="background:${link.bg}">${link.ico}</div><div class="pdf-inf"><div class="pdf-name">${link.name}</div><div class="pdf-desc">${link.desc}</div></div><div class="pdf-arr">→</div>`;
+    el.appendChild(a);
+  });
+}
+
+function buildFolders() {
+  const el = document.getElementById('folder-list');
+  FOLDERS.forEach(f => {
+    const d = document.createElement('div');
+    d.className = 'folder-box';
+    d.innerHTML = `<div class="folder-ttl">${f.n}</div><div class="folder-files">${f.f.join('<br>')}</div>`;
+    el.appendChild(d);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  YOUTUBE
+// ══════════════════════════════════════════════════════
+function buildYouTube() {
+  const tabs = document.getElementById('yt-tabs');
+  Object.keys(YT_DATA).forEach(sub => {
+    const btn = document.createElement('button');
+    btn.className = 'yt-tab' + (sub === 'Physics' ? ' active' : '');
+    btn.textContent = sub;
+    btn.onclick = () => {
+      tabs.querySelectorAll('.yt-tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      currentYt = sub;
+      renderYtList();
+    };
+    tabs.appendChild(btn);
+  });
+  renderYtList();
+}
+
+function renderYtList() {
+  const el = document.getElementById('yt-list');
+  el.innerHTML = '';
+  YT_DATA[currentYt].forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'yt-row';
+    div.innerHTML = `<div class="yt-ico">▶️</div><div style="flex:1;"><div class="yt-ch">${item.ch}</div><div class="yt-q">${item.q}</div></div><div class="yt-open">↗</div>`;
+    div.onclick = () => window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(item.q),'_blank');
+    el.appendChild(div);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  BLOCKER
+// ══════════════════════════════════════════════════════
+function buildBlockerSteps() {
+  const el = document.getElementById('blocker-steps-el');
+  BLOCKER_STEPS_DATA.forEach((s,i) => {
+    const d = document.createElement('div');
+    d.className = 'step-card';
+    d.innerHTML = `<div class="step-num">${i+1}</div><div><div class="step-ttl">${s.t}</div><div class="step-desc">${s.d.replace(/\n/g,'<br>')}</div>${s.c?`<div class="step-code">${s.c.replace(/\n/g,'<br>')}</div>`:''}</div>`;
+    el.appendChild(d);
+  });
+  const el2 = document.getElementById('pin-steps-el');
+  PIN_STEPS_DATA.forEach((s,i) => {
+    const d = document.createElement('div');
+    d.className = 'step-card';
+    d.innerHTML = `<div class="step-num" style="background:var(--blue)">${i+1}</div><div><div class="step-ttl">${s.t}</div><div class="step-desc">${s.d}</div>${s.c?`<div class="step-code">${s.c}</div>`:''}</div>`;
+    el2.appendChild(d);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  QUICK PROMPTS
+// ══════════════════════════════════════════════════════
+function buildQuickPrompts() {
+  const el = document.getElementById('qp-list');
+  QUICK_PROMPTS.forEach(p => {
+    const btn = document.createElement('button');
+    btn.className = 'qp';
+    btn.textContent = p;
+    btn.onclick = () => { document.getElementById('chat-input').value = p; sendChat(); };
+    el.appendChild(btn);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  TIMER
+// ══════════════════════════════════════════════════════
+function setDur(el, mins) {
+  document.querySelectorAll('.dur-opt').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  timerSecs = mins*60; timerOrig = mins*60;
+  timerRunning = false; clearInterval(timerInterval);
+  document.getElementById('timer-disp').style.color = 'var(--green)';
+  updateTimerDisp();
+}
+function updateTimerDisp() {
+  const h=Math.floor(timerSecs/3600), m=Math.floor((timerSecs%3600)/60), s=timerSecs%60;
+  document.getElementById('timer-disp').textContent = (h>0?h+':':'') + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+}
+function timerStart() {
+  if(timerRunning) return; timerRunning = true;
+  timerInterval = setInterval(() => {
+    if(timerSecs<=0){ clearInterval(timerInterval); timerRunning=false; document.getElementById('timer-disp').style.color='var(--amber)'; showToast('⏰ Session khatam! Break lo.'); return; }
+    timerSecs--;
+    document.getElementById('timer-disp').style.color = timerSecs<300?'var(--red)':'var(--green)';
+    updateTimerDisp();
+  },1000);
+}
+function timerPause(){ clearInterval(timerInterval); timerRunning=false; }
+function timerReset(){ clearInterval(timerInterval); timerRunning=false; timerSecs=timerOrig; document.getElementById('timer-disp').style.color='var(--green)'; updateTimerDisp(); }
+
+// ══════════════════════════════════════════════════════
+//  CHATBOT + IMAGE
+// ══════════════════════════════════════════════════════
+function handleImg(input) {
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    chatImgData = e.target.result;
+    const area = document.getElementById('img-preview-area');
+    area.innerHTML = `<div class="img-preview"><img src="${chatImgData}" alt="preview"><button class="img-rm" onclick="removeImg()">×</button></div>`;
+  };
+  reader.readAsDataURL(file);
+  input.value = '';
+}
+
+function removeImg() {
+  chatImgData = null;
+  document.getElementById('img-preview-area').innerHTML = '';
+}
+
+function formatBotMsg(text) {
+  // Convert markdown-like text to HTML
+  let html = text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code style="background:var(--bg3);padding:1px 5px;border-radius:4px;font-family:var(--mono);font-size:11px;color:var(--amber);">$1</code>')
+    .replace(/```[\w]*\n?([\s\S]*?)```/g, '<div class="code-block">$1</div>')
+    .replace(/^#{1,3}\s+(.+)$/gm, '<h3>$1</h3>')
+    .replace(/^[\*\-]\s+(.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>')
+    .replace(/\n\n/g, '<br><br>')
+    .replace(/\n/g, '<br>');
+  
+  // Highlight formulas (text between = signs or with special chars)
+  html = html.replace(/\[FORMULA\](.*?)\[\/FORMULA\]/g, '<div class="formula">$1</div>');
+  html = html.replace(/\[IMPORTANT\](.*?)\[\/IMPORTANT\]/g, '<div class="important">$1</div>');
+  
+  return html;
+}
+
+async function sendChat() {
+  const inp = document.getElementById('chat-input');
+  const text = inp.value.trim();
+  if(!text && !chatImgData) return;
+
+  // Check API key
+  if(!storedApiKey) {
+    const box = document.getElementById('chat-box');
+    const warn = document.createElement('div');
+    warn.className = 'msg bot';
+    warn.innerHTML = '⚠️ <strong>Pehle API key setup karo!</strong><br>Upar "AI Chat" page pe API key box mein key daalo → Save karo → Phir sawaal pooch.';
+    box.appendChild(warn);
+    box.scrollTop = box.scrollHeight;
+    showPage('chatbot', null);
+    return;
+  }
+
+  inp.value = '';
+  const box = document.getElementById('chat-box');
+
+  // User message
+  const umsg = document.createElement('div');
+  umsg.className = 'msg user';
+  if(chatImgData) {
+    umsg.innerHTML = `<img src="${chatImgData}" style="max-width:100%;max-height:120px;border-radius:8px;margin-bottom:6px;display:block;">${text ? text : '(Image bheja)'}`;
+  } else {
+    umsg.textContent = text;
+  }
+  box.appendChild(umsg);
+
+  // Thinking
+  const think = document.createElement('div');
+  think.className = 'msg bot thinking';
+  think.textContent = '✍️ Soch raha hun...';
+  box.appendChild(think);
+  box.scrollTop = box.scrollHeight;
+
+  try {
+    const userContent = [];
+    if(chatImgData) {
+      const base64 = chatImgData.split(',')[1];
+      const mtype = chatImgData.split(';')[0].split(':')[1];
+      userContent.push({ type:'image', source:{ type:'base64', media_type:mtype, data:base64 } });
+    }
+    if(text) userContent.push({ type:'text', text });
+    else userContent.push({ type:'text', text: 'Yeh image mein kya hai? Karachi Board Class 10 ke context mein explain karo.' });
+
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key': storedApiKey,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body: JSON.stringify({
+        model:'claude-haiku-4-5-20251001',
+        max_tokens:1000,
+        system:`You are an expert study tutor for Karachi Board (BSEK) Class 10 (Matric SSC Part 2) students in Pakistan, year 2026. Science Computer Group: Physics (Ch.10-17,20), Chemistry (Ch.1-8), Computer Science C++ (Units 1-8), Mathematics (Units 17-30), English (10 units: Voice of God, Wise Caliph, Dignity of Work, King Bruce Spider, Social Media, A Bad Dream, Speak Gently, Nation Strength, Beautiful Hand, Problems of Karachi, Village Fair), Sindhi, Pakistan Studies.
+
+FORMAT RULES — ALWAYS follow these:
+- Start with: ### [Chapter/Topic Name] — [Subject]
+- Use **bold** for key terms, formulas, and important points
+- Use bullet points (- item) for lists of 3+ items
+- Wrap ALL formulas in backticks: \`v = fλ\`
+- For C++ code: use triple backtick code blocks
+- For numericals: show → Formula → Given → Solution → Answer with unit
+- Keep response under 300 words — concise and exam-focused
+- Mix simple Urdu and English naturally
+- End EVERY response with: ⭐ **Board tip:** [one key exam tip]`,
+        messages:[{ role:'user', content: userContent }],
+      }),
+    });
+    const data = await res.json();
+    think.remove();
+
+    if(data.error) {
+      const emsg = document.createElement('div');
+      emsg.className = 'msg bot';
+      emsg.innerHTML = `⚠️ <strong>API Error:</strong> ${data.error.message}<br><br><small>API key check karo ya <a href="https://console.anthropic.com" target="_blank" style="color:var(--teal)">console.anthropic.com</a> pe credits dekho.</small>`;
+      box.appendChild(emsg);
+    } else {
+      const bmsg = document.createElement('div');
+      bmsg.className = 'msg bot';
+      const reply = data.content?.map(i=>i.text||'').join('') || 'Kuch error hua, dobara try karo!';
+      bmsg.innerHTML = formatBotMsg(reply);
+      box.appendChild(bmsg);
+    }
+  } catch(e) {
+    think.remove();
+    const emsg = document.createElement('div');
+    emsg.className = 'msg bot';
+    emsg.innerHTML = `⚠️ <strong>Connection Error</strong><br>Internet check karo. Agar kaam na kare to:<br>• <a href="https://claude.ai" target="_blank" style="color:var(--teal)">claude.ai</a> pe jao (free chatbot)<br>• Wahan sawaal pooch`;
+    box.appendChild(emsg);
+  }
+  
+  removeImg();
+  box.scrollTop = box.scrollHeight;
+}
+
+function clearChat() {
+  const box = document.getElementById('chat-box');
+  box.innerHTML = '<div class="msg bot"><h3>Chat clear ho gaya! 👋</h3>Koi bhi sawaal pooch — images bhi bhej sakte ho!</div>';
+  removeImg();
+}
+
+// ══════════════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2000);
+}
+
+// ══════════════════════════════════════════════════════
+//  START
+// ══════════════════════════════════════════════════════
+init();
+</script>
+</body>
+</html>
